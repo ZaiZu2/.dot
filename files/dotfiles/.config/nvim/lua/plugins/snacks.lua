@@ -100,7 +100,25 @@ return {
             { ';i',               function() require('snacks').picker.lsp_implementations() end,   desc = '[i]mplementation' },
             { ';t',               function() require('snacks').picker.lsp_type_definitions() end,  desc = '[t]ype definition' },
             { ';s',               function() require('snacks').picker.lsp_symbols() end,           desc = '[s]ymbols' },
-            { ';p',               function() require('snacks').picker.lsp_workspace_symbols() end, desc = 'symbols in [p]roject' },
+            {
+                ';p',
+                function()
+                    local venv = os.getenv 'VIRTUAL_ENV'
+                    require('snacks').picker.lsp_workspace_symbols {
+                        -- Drop symbols from virtualenvs: a `venv`/`.venv` dir in the path or the active $VIRTUAL_ENV,
+                        -- which can live outside the project (e.g. poetry's cache). `filter` is taken by the symbol
+                        -- kind filter in this source, so `transform` does the dropping.
+                        transform = function(item)
+                            local path = require('snacks').picker.util.path(item)
+                            if not path then return end
+                            if path:find('/%.?venv/') or (venv and path:sub(1, #venv + 1) == venv .. '/') then
+                                return false
+                            end
+                        end,
+                    }
+                end,
+                desc = 'symbols in [p]roject',
+            },
             { '<leader>s?',       function() require('snacks').picker.pickers() end,               desc = '[s]earch pickers' },
         },
     },
