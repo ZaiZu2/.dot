@@ -21,8 +21,12 @@ What the request names:
 - a spec file, or a part file `/scope` cut from one: the brief is the whole file, or the section the request names;
 - a change described in the request or the conversation.
 
-If the request names a directory, work there: `cd` into it first, as a command of its own. Stop and reply only with the reason if nothing
-identifies the work, the ticket can't be read, or the brief doesn't say what to change or how to tell it is done.
+If the request names a directory other than the current one (`pwd`), work there: write every git command as
+`git -C <dir> <command>` and every other command as `cd <dir> && <command>`. A `cd` doesn't carry over to the next
+command, and `cd <dir> && git ...` matches no permission rule.
+
+Stop and reply only with the reason if nothing identifies the work, the ticket can't be read, or the brief doesn't say
+what to change or how to tell it is done.
 
 ## Actions
 

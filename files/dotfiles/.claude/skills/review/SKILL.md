@@ -21,7 +21,9 @@ Follow `~/.claude/skills/delegation.md`. Always delegate from the main session, 
 What the request names: a PR, commits or a commit range, or files or uncommitted changes. If the request names nothing,
 stop and reply only that a PR, commits or changes must be specified.
 
-If the request names a directory, work there: `cd` into it first, as a command of its own.
+If the request names a directory other than the current one (`pwd`), work there: write every git command as
+`git -C <dir> <command>` and every other command as `cd <dir> && <command>`. A `cd` doesn't carry over to the next
+command, and `cd <dir> && git ...` matches no permission rule.
 
 The report goes to the file path the request names. Without one, it goes to `.claude/review/<slug>.md` in the main
 checkout of the repository being reviewed (the first entry of `git worktree list`, also when working in a worktree), where `<slug>` is `pr-<no>` for a PR, the short SHA of the range's last commit for
@@ -85,11 +87,7 @@ Include only sections with findings. Each finding is one bullet: a severity tag,
 
 ### Code Quality
 
-### Type Safety
-
 ### Documentation
-
-### Language-Specific
 
 ### Checks
 
@@ -100,14 +98,15 @@ Include only sections with findings. Each finding is one bullet: a severity tag,
 
 Section scope:
 
-- **Correctness**: logic bugs, wrong assumptions, off-by-one errors, races, broken edge cases
-- **Security**: injection, authn/authz, secrets in code, unsafe deserialization, unvalidated input at boundaries
-- **Code Quality**: needless complexity, duplication, misleading names, broken abstractions, dead code
-- **Type Safety**: missing or wrong hints, unsafe casts, ignored type errors, `Any` where a type is known
+- **Correctness**: logic bugs, wrong assumptions, off-by-one errors, races, broken edge cases; the language checks
+  below
+- **Security**: injection, authn/authz, secrets in code, unsafe deserialization, unvalidated input at boundaries; the
+  language checks below
+- **Code Quality**: needless complexity, duplication, misleading names, broken abstractions, dead code; missing or
+  wrong type hints, unsafe casts, ignored type errors, `Any` where a type is known
 - **Documentation**: docstrings, comments and project docs the change leaves stale or missing, or writes against the
   `doc` and `mkdoc` rules; docs describing behavior the code doesn't have; non-obvious config lines without a comment;
   leftover comments asking for documentation (`# document this`)
-- **Language-Specific**: the checks below
 - **Checks**: failures from step 2, each with the command that produced it; `[MUST]` when CI or pre-commit enforces
   the check, `[SHOULD]` otherwise. Name every required check that wasn't run, and why. Unlike the other sections,
   include this one whenever a check was skipped.
@@ -119,23 +118,21 @@ existing file there is replaced: the report describes the change as it is now.
 
 ## Language checks
 
+Bug patterns a reader skims past; report each under the section it belongs to. Style the formatter or linter already
+enforces is not a finding.
+
 Python:
 
 - Mutable default arguments
 - Bare `except:` or `except Exception:` that silences errors
-- `type(x) == Foo` instead of `isinstance`
-- Missing `__all__` in public modules
 - Blocking I/O in async functions
-- f-strings in logging calls (use `%s` or `extra=`)
-- `.format()` or interpolation into SQL
+- Interpolation into SQL or shell commands
 
 TypeScript / JavaScript:
 
-- `any` where a type is known
-- `console.log` left in production code
 - Missing `await`
-- String interpolation into SQL or shell commands
-- `==` instead of `===`
+- Interpolation into SQL or shell commands
+- `any` where a type is known
 
 ## Report
 

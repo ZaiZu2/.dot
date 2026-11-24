@@ -61,6 +61,9 @@ rollout, timelines).
   be idempotent?"), not generic prompts ("what about retries?").
 - Never assume. What the code settles beyond doubt is recorded as found; ask about everything else, including what the
   code only suggests. Follow up on any answer open to interpretation.
+- Only the user decides. A point is `decided` only once the user picks an option explicitly. A question, doubt or
+  what-if from the user is them exploring, not choosing: answer it, then repeat the open question and wait. Never record
+  your recommendation "unless they object", and never settle a question because your own answer favors one option.
 - Challenge every answer: contradictions with the code or earlier answers, hidden consequences (broken callers,
   migrations, invariants), missed cases, vague terms ("fast"), gold-plating, reinventing what exists. Tag issues
   `[BLOCKER]`, `[CONCERN]` or `[NIT]` with evidence, and read the code before objecting. Concede when wrong; skip nits

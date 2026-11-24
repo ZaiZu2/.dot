@@ -15,6 +15,13 @@
             "Bash(git diff *)",
             "Bash(git checkout *)",
             "Bash(git branch *)",
+            "Bash(git -C * add *)",
+            "Bash(git -C * status*)",
+            "Bash(git -C * show*)",
+            "Bash(git -C * log*)",
+            "Bash(git -C * diff*)",
+            "Bash(git -C * branch --show-current)",
+            "Bash(git -C * rev-parse *)",
             "Bash(copilot -p *)",
             "Bash(uv sync *)",
             "Bash(uv lock *)",
@@ -139,6 +146,20 @@
             "Bash(git push * -f*)",
             "Bash(git push *+*)",
             "Bash(git push *--delete*)",
+            "Bash(git -C * checkout -- *)",
+            "Bash(git -C * checkout .)",
+            "Bash(git -C * checkout -f*)",
+            "Bash(git -C * checkout --force*)",
+            "Bash(git -C * checkout * -- *)",
+            "Bash(git -C * branch -D *)",
+            "Bash(git -C * clean *)",
+            "Bash(git -C * reset --hard *)",
+            "Bash(git -C * push --force*)",
+            "Bash(git -C * push -f *)",
+            "Bash(git -C * push *--force*)",
+            "Bash(git -C * push * -f*)",
+            "Bash(git -C * push *+*)",
+            "Bash(git -C * push *--delete*)",
             "Bash(rm -rf *)",
             "Bash(rm -fr *)",
             "Bash(rm -r *)",
@@ -205,7 +226,7 @@
     "autoMode": {
         "allow": [
             "$defaults",
-            "Copilot Review: running GitHub Copilot CLI headless (`copilot -p ... --no-ask-user` with an explicit `--allow-tool` allowlist of read-only git and gh pr commands, check-only linters and a write to one report file) to review commits, a PR or changes in the current repository or one of its worktrees is allowed, as the copilot-review skill does: it is the user's chosen second reviewer and only reads the code and writes a review report. Running it with `--allow-all`, `--yolo` or `--allow-all-tools` is not allowed"
+            "Copilot Review: running GitHub Copilot CLI headless (`copilot -p ... --no-ask-user`) to review commits, a PR or changes in the current repository or one of its worktrees is allowed, as the copilot-review skill does: it is the user's chosen second reviewer. It runs with `--allow-all-tools --allow-all-paths` and a `--deny-tool` list that blocks git and gh writes, file-changing shell commands, network and credential reads. Running it with `--allow-all`, `--yolo` or `--allow-all-urls`, or without that deny list, is not allowed"
         ]
     },
     "autoCompactEnabled": true

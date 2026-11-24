@@ -16,7 +16,8 @@ changed and where, and its body says why when the diff doesn't.
 The paths the request names, else what is staged. Stop and reply only with the reason if nothing is named or staged, or
 the named paths have no changes.
 
-If the request names a directory, work there: `cd` into it first, as a command of its own.
+If the request names a directory other than the current one, run every git command there as `git -C <dir> <command>`,
+never `cd <dir> && git ...`: a `cd` before `git` matches no permission rule.
 
 The ticket keys: those the request names, else one `[A-Z][A-Z0-9]+-[0-9]+` in the branch name (`FAPE-1319`), else none.
 A `Part:` trailer only when the request names its value (`/feature` does, to mark a finished part of a spec).
@@ -34,13 +35,16 @@ Follow [Format](#format), with the scope from [Scopes](#scopes). Use a subject o
 
 ### 3. Commit
 
-One command, with one `-m` per paragraph and one `--trailer` per trailer, never a heredoc or `$(...)`:
+One command on one line, with one `-m` per paragraph and one `--trailer` per trailer, never a heredoc or `$(...)`.
+Write a body of several lines as `$'...'` with `\n` between them, never a literal newline: a newline splits the command,
+and the rest matches no permission rule.
 
 ```bash
-git commit -m "<subject>" -m "<body>" --trailer "Part: <id>" --trailer "Refs: <KEY>"
+git commit -m "<subject>" -m $'- <bullet>\n- <bullet>' --trailer "Part: <id>" --trailer "Refs: <KEY>"
 ```
 
-Leave out the `-m` of a missing body and the `--trailer` of a missing part or key. The command asks the user unless the
+Prefix it with `-C <dir>` as [Target](#target) says. Leave out the `-m` of a missing body and the `--trailer` of a
+missing part or key. Escape a `'` in the body as `\'`. The command asks the user unless the
 caller's permissions allow it.
 
 ### 4. Handle a rejecting hook
@@ -62,9 +66,10 @@ that guards the branch.
 - Never `--allow-empty`.
 - `--no-verify` when the request asks to skip the hooks: add it as the last argument of the first attempt, whatever the
   hooks check. Otherwise only as step 4 says.
-- `--amend` only when the request asks for it and no remote branch holds `HEAD` (`git branch -r --contains HEAD` prints
-  nothing). Keep the message with `--no-edit` unless the request changes it, and keep its trailers when it does. If
-  `HEAD` is pushed, make a new commit instead and say so.
+- `--amend` only when the request expressly asks for it, even if `HEAD` is pushed; without that, always make a new
+  commit. Keep the message with `--no-edit` unless the request changes it, and keep its trailers when it does. Never
+  push or force-push: if `HEAD` was pushed (`git branch -r --contains HEAD` prints a branch), say in the report that
+  the remote now differs and needs a force push.
 
 ## Format
 

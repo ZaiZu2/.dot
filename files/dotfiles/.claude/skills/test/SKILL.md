@@ -19,7 +19,9 @@ What the request names: files or modules, specific functions or classes, or chan
 changes, test the code they add or modify. If the request names nothing, stop and reply only that files, code objects or
 changes must be specified.
 
-If the request names a directory, work there: `cd` into it first, as a command of its own.
+If the request names a directory other than the current one (`pwd`), work there: write every git command as
+`git -C <dir> <command>` and every other command as `cd <dir> && <command>`. A `cd` doesn't carry over to the next
+command, and `cd <dir> && git ...` matches no permission rule.
 
 ## Actions
 

@@ -10,6 +10,8 @@ disable-model-invocation: true
 allowed-tools:
     - Bash(git push)
     - Bash(git push -u origin *)
+    - Bash(git -C * push)
+    - Bash(git -C * push -u origin *)
     - Bash(git stash push *)
 ---
 
@@ -200,6 +202,9 @@ block's fixes are pushed.
 - Only the run commits, never its subagents. A commit holds one verified part or one block's review fixes, and only
   its own files. Leftovers reach a commit only as part of a verified part.
 - Never write to Jira.
+- `commit`, `implement`, `pr` and `review` load into this run instead of running apart: their `Report` section ends that
+  call, not the run. After it, go on with the next step of this skill; the run ends only with its own
+  [Report](#report).
 - If a part still fails after two attempts in this run, stop that block and every part that comes after it, finish
   the others, and report the state. Don't open a PR for a block with a failed part.
 - When resuming, never pull, rebase or reset a branch; work from its current state.
@@ -215,7 +220,7 @@ Commits format leaves the subject to the change, so a resumed run reads its prog
   only those, after trying to fix them; step 6's final checks still run the linters;
 - a part: `Part: <id>`, and `Refs: <KEY>` when the part has a Jira key;
 - review fixes: `Refs: <KEY>` with the key of the `Parts` section's `Jira` line, when it has one, and the subject
-  `fix: PR#<no> review`, with `<no>` the number of the PR opened in step 4.
+  `fix: PR#<no> automated review`, with `<no>` the number of the PR opened in step 4.
 
 ### Working directory
 
@@ -223,10 +228,15 @@ The session's worktree is the working directory of every command, so the command
 permission rules match a command by how it starts, so how a command is written decides whether it goes through
 unprompted.
 
-- Never write `git -C <path> ...` or `VAR=... <command>`; a prefixed command matches no rule.
-- Every command for a block outside the session's worktree is written as `cd <worktree> && <command>`. It never
-  depends on an earlier `cd`: each command starts back in the session's worktree.
-- Commit only through the `commit` skill, which writes the single `git commit -m` command the permission rules allow.
+- Never write `VAR=... <command>`; a prefixed command matches no rule.
+- A git command for a block outside the session's worktree is written as `git -C <worktree> <command>`, never
+  `cd <worktree> && git ...`: a `cd` before `git` matches no rule, so the auto mode classifier decides it, and it may
+  deny it.
+- Every other command for such a block is written as `cd <worktree> && <command>`. It never depends on an earlier
+  `cd`: each command starts back in the session's worktree.
+- Commit only through the `commit` skill, which writes the single `git commit -m` or `git -C <worktree> commit -m`
+  command the permission rules allow. Never write a `git commit` yourself, not even to retry one the skill reported
+  denied.
 - Never delete files or directories with `rm` or `find -delete`; every form of it asks the user, whatever auto mode
   allows. Put scratch output in a new directory instead of clearing an old one; `pytest --basetemp <dir>` empties
   `<dir>` itself.

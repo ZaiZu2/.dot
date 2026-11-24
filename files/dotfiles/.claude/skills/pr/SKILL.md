@@ -18,7 +18,9 @@ The current branch, against the base branch the request names, else the repo's d
 Stop and reply only with the reason if the current branch is `<base>`, has no commits ahead of it, or is not pushed
 (`git status -sb` shows no upstream or unpushed commits). Don't push.
 
-If the request names a directory, work there: `cd` into it first, as a command of its own.
+If the request names a directory other than the current one (`pwd`), work there: write every git command as
+`git -C <dir> <command>` and every other command as `cd <dir> && <command>`. A `cd` doesn't carry over to the next
+command, and `cd <dir> && git ...` matches no permission rule.
 
 ## Tools
 

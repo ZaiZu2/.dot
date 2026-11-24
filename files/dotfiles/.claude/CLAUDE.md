@@ -17,6 +17,10 @@ exist.
   the tests that cover the code you touched (one file, class or test), and only when the change is not trivial. Run the
   full suite only when I ask, when a skill's verification step requires it, or once before declaring a larger piece of
   work done; say which tests you ran and which you skipped.
+- When we iterate on a solution together without a predefined plan (no skill, plan or spec fixing the steps), do not
+  write, rewrite or regenerate tests until I say I am happy with the implementation. Only update tests that would
+  otherwise fail to import or run on a rename. Once the implementation settles, ask me explicitly whether I want tests
+  written or regenerated, and wait for my answer.
 
 ## Project instructions
 
