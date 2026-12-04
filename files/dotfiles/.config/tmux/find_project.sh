@@ -6,7 +6,7 @@
 # exist: nothing below forks per window.
 #
 # The popup is sized from its content (see picker_size): the list as wide as
-# its columns, the preview as wide as the widest active pane it can show,
+# its columns, the preview as wide as the widest window it can show,
 # capped at 90% of the client. `--dry-run` prints the computed widths and
 # opens nothing; PICKER_CLIENT_W replaces the client's width.
 
@@ -35,7 +35,7 @@ widths="$tmp/widths"
 # panes often run auxiliary tools whose cwd doesn't reflect the project. Falls
 # back to the active pane's cwd for windows that don't follow the layout.
 tmux list-panes -a \
-  -F "#{session_name}:#{window_index}${TAB}#{session_name}${TAB}#{pane_index}${TAB}#{pane_active}${TAB}#{pane_current_path}${TAB}#{pane_width}" |
+  -F "#{session_name}:#{window_index}${TAB}#{session_name}${TAB}#{pane_index}${TAB}#{pane_active}${TAB}#{pane_current_path}${TAB}#{window_width}" |
   awk -F'\t' '
     !($1 in sess) { order[++n] = $1; sess[$1] = $2 }
     $3 == 2 { mid[$1] = $5 }
@@ -75,7 +75,7 @@ sort -f -t "$TAB" -k2,2 "$raw" |
     END {
       for (i = 0; i <= NR; i++)
         printf "%s\t%-*s  %s\n", t[i], lw, label[i], sess[i]
-      # Widest list line (columns and the gap) and widest active pane.
+      # Widest list line (columns and the gap) and widest window.
       print lw + 2 + sw, pmax + 0 > widths
     }' >"$list"
 
@@ -89,10 +89,10 @@ fi
 
 preview_opts=
 if [ "$PICKER_PREVIEW_W" -gt 0 ]; then
-  preview_opts="--preview-window=right,$PICKER_PREVIEW_W,border-bold --preview='${0%/*}/picker_preview.sh {1}'"
+  preview_opts="--preview-window=right,$PICKER_PREVIEW_W,border-bold --preview='${0%/*}/picker_window_preview.pl {1}'"
 fi
 
-# The preview shows the window's active pane, captured on demand for the
+# The preview shows all panes of the window, captured on demand for the
 # highlighted row only.
 tmux display-popup -E -w "$PICKER_POPUP_W" -h 80% -e "FZF_DEFAULT_OPTS=$PICKER_FZF_OPTS" \
   "fzf --reverse --header-lines=1 --delimiter='[ \t]+' --with-nth=2.. --nth=1 $preview_opts < '$list' > '$sel'" ||

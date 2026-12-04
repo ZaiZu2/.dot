@@ -9,6 +9,9 @@ return {
             settings = { args = { 'server' } },
         },
         pyrefly = {
+            -- A global PYTHONPATH leaks into the interpreter's site-packages, so pyrefly treats the project's own
+            -- files as third-party and refuses to rename them ("Third-party symbols cannot be renamed")
+            cmd_env = { PYTHONPATH = '' },
             settings = {
                 -- python = { pyrefly = { displayTypeErrors = 'force-off' } },
                 python = { pyrefly = {} },
