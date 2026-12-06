@@ -11,14 +11,43 @@ alone for an implementer (the user, a fresh session or a subagent) who has no ot
   expected result, concrete enough to pass or fail without judgment. A check the user does by hand is marked
   `(manual)`; `feature` runs the other entries and leaves those to the user.
 
-A spec file is `.claude/features/<feature>/spec.md`, and its part files sit beside it. A part file is
-`.claude/features/<feature>/<no>_<name>.md`: `<feature>` is the name of the spec's directory, `<no>` a two-digit number
-counted across the whole spec in the order the parts can be built, `<name>` one or two kebab-case words. Its id is
-`<feature>/<no>`, and its title `# <no>: <what it covers>`. It names its repository in `Summary`, and the parts it comes
-after go under `Notes`.
+## Ids and paths
+
+All planning artifacts live in the main checkout (the first entry of `git worktree list`), never in a worktree:
+
+- A blueprint is `context/blueprints/B<n>-<slug>/`, written by `blueprint`.
+- A feature directory is `context/blueprints/B<n>-<slug>/features/F<n>-<slug>/` for a feature in a blueprint's map,
+  and `context/features/F<n>-<slug>/` for a standalone one. It holds the spec file `spec.md`, its part files, and
+  `review.md` and `decisions.md` from `feature`.
+- `B<n>` and `F<n>` are counted per repository, `F` across every blueprint and standalone feature. The next id is one
+  more than the highest in use: in the directory names under `context/blueprints/` and `context/features/`, and in the
+  `### F<n>:` entries of every `blueprint.md` (an entry may have no directory yet). An id is never reused or changed,
+  also when its feature is dropped, superseded or reverted.
+- `<slug>` is one to three kebab-case words, unique in the repository.
+- A feature directory from before ids (no `F<n>-` prefix) keeps its name; its id, once it has one, is in its title.
+
+A part file is `<feature dir>/<no>_<name>.md`: `<no>` a two-digit number counted across the whole spec in the order
+the parts can be built, `<name>` one or two kebab-case words. Its id is `F<n>/<no>` (`<feature>/<no>`, the directory's
+name, for a feature without an id), and its title `# F<n>/<no>: <what it covers>`. It names its repository in
+`Summary`, and the parts it comes after go under `Notes`.
+
+Every brief starts with a `Parents` line under its title, linking upward with paths relative to the file: a spec to its
+blueprint entry (`../../blueprint.md#f<n>-<slug>`), a part file to its spec and, in a blueprint, to the blueprint. A
+standalone feature linked from a blueprint links the same way
+(`../../blueprints/B<n>-<slug>/blueprint.md#f<n>-<slug>`); one in no blueprint has none. A spec's title is
+`# F<n>: <feature name>`.
+
+A spec in a blueprint records in `Notes`, under `Blueprint changes`, every decision that would change a blueprint
+requirement, contract or feature boundary, for the next `blueprint` run; `spec` never edits the blueprint.
+
+## Layout
 
 ```markdown
-# <Feature name>
+# F<n>: <Feature name>
+
+- **Parents**: [B<n>: <blueprint name>, F<n>](../../blueprint.md#f<n>-<slug>)
+
+<Only in a blueprint. A part file links its spec instead: `[F<n>: <feature name>](spec.md)`, plus the blueprint.>
 
 ## Summary
 
@@ -53,7 +82,8 @@ after go under `Notes`.
 
 ## Notes
 
-<Accepted risks, dependencies on other work.>
+<Accepted risks, dependencies on other work. In a blueprint, `Blueprint changes`: each decision that changes a
+blueprint item, naming the item (`B<n>.C<n>`).>
 
 ## Base repositories
 
@@ -70,7 +100,7 @@ after go under `Notes`.
 - **Jira**: [<KEY>](https://absa.atlassian.net/browse/<KEY>) (<issue type>), <implement under it | update it | extend
   it>
 
-<Only when the user wants Jira issues under an existing one.>
+<Only when the feature has a Jira issue: the key of its blueprint entry, or one the user names.>
 
 ## Parts
 
@@ -89,7 +119,7 @@ after go under `Notes`.
 - **Worktree**: `<checkout>/<branch>` (created by `scope`; the `feature` session runs in it)
 - **Test suite**: `<command>`, or `none` (its parts' `Verification` stands in)
 - **Parts**, in dependency order:
-  1. `<feature>/<no>`: `<absolute path of the part file>`: <what it covers> <`(after <feature>/<no>, ...)` when it
+  1. `F<n>/<no>`: `<absolute path of the part file>`: <what it covers> <`(after F<n>/<no>, ...)` when it
      needs the code of other parts, of any repository> <`(files: <paths>)`, the files it changes>
      <`(Jira: [<KEY>](https://absa.atlassian.net/browse/<KEY>))`, the issue that covers it>
 ```

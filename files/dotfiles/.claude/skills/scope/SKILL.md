@@ -26,10 +26,11 @@ the spec's content beyond its `Parts` section, and never implement or commit.
 
 ## Target
 
-A spec file written by `/spec`, `<main checkout>/.claude/features/<feature>/spec.md`: the path given, the `spec.md` of
-the feature directory given, or the only `spec.md` under `<main checkout>/.claude/features/*/`. `<main checkout>` is the
-first entry of `git worktree list`, also when the session runs in a worktree. Its parts go into the same directory,
-beside it.
+A spec file written by `/spec`, `spec.md` in a feature directory as the `Ids and paths` section of
+`${CLAUDE_SKILL_DIR}/../spec/brief.md` places it, standalone or in a blueprint: the path given, the `spec.md` of the
+feature directory or feature id (`F<n>`) given, or the only `spec.md` under `<main checkout>/context/features/*/` and
+`<main checkout>/context/blueprints/*/features/*/`. `<main checkout>` is the first entry of `git worktree list`, also
+when the session runs in a worktree. Its parts go into the same directory, beside it.
 
 The spec's `Base repositories` section lists each repository with its base branch and test suite command. Without the
 section, the work is in the repository holding the spec.
@@ -50,7 +51,8 @@ that already has a `Parts` section, or part files beside it, is a [rerun](#rerun
 
 ### 1. Read
 
-Read the spec and the code it names, enough to size the work against real files and symbols.
+Read the spec and the code it names, enough to size the work against real files and symbols. For a spec in a
+blueprint, also read its entry in `blueprint.md`, as background only.
 
 If the spec leaves something open that an implementer would have to ask about, stop and list the gaps, and tell the user
 to update the spec with `/spec`. Don't fill them in here.
@@ -126,8 +128,9 @@ requested changes to the drafts before continuing.
 ### 5. Write the parts
 
 Copy each draft to its final place beside the spec, under the name `${CLAUDE_SKILL_DIR}/../spec/brief.md` gives
-(the drafts already follow its layout). Cut the text from the spec's sections instead of rewording them: a part carries
-all that someone with no other context needs to implement it.
+(the drafts already follow its layout, with each part's id in its title and its `Parents` line). Cut the text from the
+spec's sections instead of rewording them: a part carries all that someone with no other context needs to implement
+it.
 
 ### 6. Write the issues
 
@@ -229,7 +232,8 @@ with Jira, the issues with their keys and URLs, marked created, updated or uncha
 the parent, with the reason when it didn't.
 
 Then say how to start the run: open a Claude session in the first block's worktree (`cd <worktree>`, then `claude`,
-with one `--add-dir <worktree>` for each further block and one `--add-dir <checkout>/.claude/features/<feature>` for
-each block, the feature directory outside the worktree where `/feature` reads the spec and parts and writes its review
-reports and decisions; never the whole checkout) and type `/feature <absolute spec path>` there. Starting it again the
+with one `--add-dir <worktree>` for each further block and one `--add-dir` for each block's feature directory, the
+directory outside the worktree where `/feature` reads the spec and parts and writes its review reports and decisions:
+for a spec in a blueprint, the blueprint directory instead, so the run can read `blueprint.md` too; never the whole
+checkout) and type `/feature <absolute spec path>` there. Starting it again the
 same way continues a run that stopped part-way.

@@ -20,21 +20,32 @@ the conventions.
 | `/copilot-review` | `/review` run by Copilot CLI on a non-Claude model, `/review` as fallback | `[auto]` | model | `copilot`, `gh` |
 | `/test`       | Unit tests for files, code objects or changes                      | `[auto]` | model      | -                      |
 | `/implement`  | Implement a ticket, spec or described change                       | `[auto]` | model      | `atlassian` MCP server |
-| `/spec`       | Interview-driven feature spec in `.claude/features/<slug>/spec.md`     | `[hitl]` | user       | -                      |
+| `/blueprint`  | Living plan of a functionality built as many features, rerunnable  | `[hitl]` | user       | `gh` (+ `atlassian`)   |
+| `/spec`       | Interview-driven feature spec in a feature's `spec.md`             | `[hitl]` | user       | -                      |
 | `/scope`      | Split a spec into part files, optionally mirrored as Jira issues   | `[hitl]` | user       | `gh` (+ `atlassian`)   |
 | `/feature`    | Implement a scoped spec in each of its repositories, resumable     | `[auto]` | user       | `gh`                   |
 | `/ticket`     | Create, update, search, comment on and transition Jira issues      | `[hitl]` | user       | `atlassian` MCP server |
 | `/confluence` | Get, search, create and update Confluence pages                    | `[hitl]` | user       | `atlassian` MCP server |
 
-`/spec`, `/scope` and `/feature` run in sequence, each started by the user: `/spec` writes the spec into the feature's
-directory (`.claude/features/<feature>/spec.md`), `/scope` splits it into part files beside it
-(`.claude/features/<feature>/<no>_<name>.md`, each a standalone brief) and lists them in the spec's `Parts` section, then
-creates a worktree per repository; `/feature <spec>`, typed in a Claude session started in that worktree, implements it
-with one PR per repository, handing independent parts to `implement` subagents that run at the same time, and writes a
-review report per repository to `.claude/features/<feature>/review.md` in its main checkout, through `copilot-review`. The part files
-carry all the context between the three, so none of them needs Jira: `/scope` mirrors the parts as Jira issues only on
-request, and `/feature` never reads Jira. `/feature` runs forked in the `commit-agent` agent
-(`~/.claude/agents/commit-agent.md`).
+`/blueprint`, `/spec`, `/scope` and `/feature` run in sequence, each started by the user. Their artifacts are local
+working files in the main checkout's `context/`, ignored by the global git ignore; ids and paths are in
+`spec/brief.md` (`Ids and paths`):
+
+- `/blueprint` keeps the plan of a functionality that grows over many features, in
+  `context/blueprints/B<n>-<slug>/blueprint.md` (requirements, architecture, contracts, a feature map with `F<n>` ids)
+  and `history.md` (what was built). It runs again whenever the functionality changes, and can start from existing code
+  (retrospective). It never writes Jira or Confluence; its report lists the `/ticket` and `/confluence` requests.
+- `/spec` writes a feature's `spec.md`: nested in its blueprint (`.../features/F<n>-<slug>/`) for a feature in a
+  blueprint's map, whose settled points it takes as found, or standalone in `context/features/F<n>-<slug>/`.
+- `/scope` splits the spec into part files beside it (`<no>_<name>.md`, each a standalone brief with id `F<n>/<no>`),
+  lists them in the spec's `Parts` section, then creates a worktree per repository.
+- `/feature <spec>`, typed in a Claude session started in that worktree, implements it with one PR per repository,
+  handing each part to an `implement` subagent on Sonnet, independent parts at the same time, and writes a review report
+  per repository to `review.md` in the feature directory of its main checkout, through `copilot-review`.
+
+Every artifact links upward with a `Parents` line. The part files carry all the context between the stages, so none
+of them needs Jira: `/scope` mirrors the parts as Jira issues only on request, and `/feature` never reads Jira.
+`/feature` runs forked in the `commit-agent` agent (`~/.claude/agents/commit-agent.md`).
 
 Every commit goes through `/commit`. `settings.json` allows `git commit -m *`, and the `PreToolUse` hook
 `~/.claude/hooks/commit-gate.sh` asks the user before every `git commit`, except in the `commit-agent` agent or what
@@ -72,7 +83,7 @@ only the user decides it should run (`note`).
 ~/.claude/skills/
 ├── README.md
 ├── delegation.md   # how a skill without context: fork runs inline or delegates to a subagent
-└── commit/, confluence/, copilot-review/, doc/, feature/, implement/, mkdoc/, note/, pr/, remember/, review/, scope/, spec/, test/, ticket/   # one SKILL.md each
+└── blueprint/, commit/, confluence/, copilot-review/, doc/, feature/, implement/, mkdoc/, note/, pr/, remember/, review/, scope/, spec/, test/, ticket/   # one SKILL.md each
 ```
 
 Skills are discovered exactly one level deep (`skills/<name>/SKILL.md`); grouping them in subfolders does not work.

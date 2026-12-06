@@ -18,8 +18,8 @@ allowed-tools:
 # Feature
 
 Turn a spec that `/scope` has split into parts into reviewed, open pull requests, one per repository. The run
-distributes the parts: it implements a part itself, or hands independent parts to `implement` subagents that work
-at the same time, each in its repository's worktree. A good result is PRs that do what the parts ask, and a handback
+hands each part to an `implement` subagent on Sonnet, independent parts at the same time, each in its repository's
+worktree. A good result is PRs that do what the parts ask, and a handback
 that says what was done, what the review found and what was done about each finding.
 
 The session runs inside the worktree `/scope` created for the spec, so every command, forked skill and subagent
@@ -32,9 +32,12 @@ The spec file the request names, by its absolute path: the spec and its part fil
 only read. The run covers every block of its `Parts` section, or only the repositories the request names. A run that
 stopped part-way is continued by starting it again the same way.
 
-`<feature>` is the name of the spec's directory (`.claude/features/<feature>/spec.md` gives `<feature>`). Each block's
-feature directory is `<main>/.claude/features/<feature>/` (`<feature dir>` below), in its main checkout, not its
-worktree: its review report goes to `<feature dir>/review.md`, and its decisions to `<feature dir>/decisions.md`.
+`<feature>` is the name of the spec's directory. Each block's feature directory (`<feature dir>` below) is the spec's
+directory at the same path within that block's `<main>` (`context/features/<feature>/`, or
+`context/blueprints/<blueprint>/features/<feature>/` for a spec in a blueprint), in its main checkout, not its
+worktree: its review report goes to `<feature dir>/review.md`, and its decisions to `<feature dir>/decisions.md`. Each
+starts with a `Parents` line linking the spec (`spec.md`, relative), as `${CLAUDE_SKILL_DIR}/../spec/brief.md` says.
+For a spec in a blueprint, its `blueprint.md` is background like the rest of the spec; never edit it.
 
 The `Parts` section, written by `/scope`, holds everything the run needs; use its values as written and don't work
 any of them out again. It has one block per repository, in the order the PRs merge. Each block gives `Checkout`
@@ -111,16 +114,11 @@ under its item; a block with items still open stops and reports them again.
 ### 3. Implement
 
 Work through the unfinished parts of every block as one plan. A part is ready when every part it comes after, in
-any repository, is committed. Hand out the ready parts:
-
-- In this run, the default when one part is ready, or only parts of one worktree that depend on each other and
-  together stay small (about five files): call the Skill tool with `implement` for each in turn, naming the part's
-  file as the brief and the worktree path.
-- Delegated, when several parts are ready: start one `general-purpose` subagent per part with the Agent tool, all
-  in one message, each told to read `~/.claude/skills/implement/SKILL.md` and follow it for that part's file in its
-  worktree. Two parts of the same worktree run together only when their files don't overlap; otherwise the later one
-  waits. Delegate a single part too when it is so large that reading its files would crowd out the context needed for
-  step 6.
+any repository, is committed. Hand each ready part to its own `general-purpose` subagent with model `sonnet`, started
+with the Agent tool, all ready parts in one message, each told to read `~/.claude/skills/implement/SKILL.md` and follow
+it for that part's file in its worktree. The part file drives the decisions, so Sonnet is enough. Never implement a
+part in this run: a Skill call would run `implement` on this run's model. Two parts of the same worktree run together
+only when their files don't overlap; otherwise the later one waits.
 
 For a part with leftovers from step 2, add the list made there to the request: the work already in the tree, which
 requirements are still open to finish, and which changes to correct; keep the rest instead of redoing it.
@@ -202,7 +200,7 @@ block's fixes are pushed.
 - Only the run commits, never its subagents. A commit holds one verified part or one block's review fixes, and only
   its own files. Leftovers reach a commit only as part of a verified part.
 - Never write to Jira.
-- `commit`, `implement`, `pr` and `review` load into this run instead of running apart: their `Report` section ends that
+- `commit`, `pr` and `review` load into this run instead of running apart: their `Report` section ends that
   call, not the run. After it, go on with the next step of this skill; the run ends only with its own
   [Report](#report).
 - If a part still fails after two attempts in this run, stop that block and every part that comes after it, finish
@@ -272,6 +270,6 @@ contested (with the reason), accepted by the spec, or waiting for the user. A bl
 the report, with the path of its `decisions.md` and each decision in short. When a block was resumed, say from which
 phase, and how the leftovers were handled: the part each was mapped to, and any stash.
 
-Then say how the parts were handed out: which ran in this run, which in subagents, and which ran at the same time. End
+Then say which parts ran at the same time and which waited for another. End
 with the assumptions made, every commit that bypassed a hook with what the hook reported, any ordering risk, the PRs
 outside this run that should link to this run's, and what is left for the user to validate.

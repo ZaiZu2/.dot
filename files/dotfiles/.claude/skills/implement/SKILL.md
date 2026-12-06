@@ -3,6 +3,7 @@ name: implement
 description:
     '[auto] Implement a ticket, spec or described change in the code. Use when the user asks to implement a specific
     Jira ticket or spec file.'
+model: sonnet
 ---
 
 # Implement
@@ -12,6 +13,11 @@ and passes the brief's verification. Never commit, push, or write to Jira or a P
 
 This skill runs either in the main session or in a subagent that was told to follow this file, so when a brief is named,
 take everything from it and not from the conversation.
+
+## Where it runs
+
+Follow `~/.claude/skills/delegation.md`. Delegate, to model `sonnet`, when the brief is a file or a Jira key: it drives
+the decisions, so Sonnet is enough. A change described only in the conversation runs inline.
 
 ## Target
 

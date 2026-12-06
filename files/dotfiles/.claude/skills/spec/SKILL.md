@@ -12,13 +12,15 @@ anything is built. The only file you write is the spec.
 
 ## Target
 
-The feature described in the request; if there is none, ask for one. Restate it in 2-3 sentences and point out what's
-ambiguous.
+The feature described in the request, or the feature entry it names in a blueprint's map (`F<n>`, or its slug); if
+there is none, ask for one. Restate it in 2-3 sentences and point out what's ambiguous.
 
-The result is a spec at `<main checkout>/.claude/features/<feature-slug>/spec.md` (unless the user names another path),
-where `<main checkout>` is the first entry of `git worktree list`, also when the session runs in a worktree. It is in the
-layout and rules of `${CLAUDE_SKILL_DIR}/brief.md`; read it first, since each step gathers what fills it. `/scope` later
-writes part files beside the spec.
+The result is `spec.md` in the feature's directory (unless the user names another path), in the layout and rules of
+`${CLAUDE_SKILL_DIR}/brief.md`; read it first, since its `Ids and paths` section says where the directory is and how
+the feature gets its id, and each step gathers what fills the spec. A feature with an entry in a blueprint's map takes
+that entry's id and goes under the blueprint, or stays where it is when the entry links a standalone directory; any
+other feature is standalone and takes the next free id. If the feature might belong to a blueprint that doesn't list
+it, ask. `/scope` later writes part files beside the spec.
 
 ## Actions
 
@@ -30,7 +32,9 @@ Before the first question, read (not infer from file names), for every repositor
   does part of this or conflicts with it;
 - constraints: `AGENTS.md` or `CLAUDE.md`, docs, TODOs, recent `git log` of the area; library behavior via Context7;
 - its main checkout (first entry of `git worktree list`) and test suite command (from `AGENTS.md`/`CLAUDE.md`, else CI,
-  else `Makefile`; the local equivalent if CI runs elsewhere).
+  else `Makefile`; the local equivalent if CI runs elsewhere);
+- for a feature in a blueprint: `blueprint.md` and `history.md`, its entry, and the specs of the features it depends on
+  or supersedes (with their `decisions.md`), so a rewrite keeps the context of the work it replaces.
 
 Use an Explore subagent on large codebases. Share brief findings (`path:line`, patterns, early concerns).
 
@@ -53,7 +57,11 @@ to it.
    - Jira, only if the user raises it: the issue, and whether to implement under it, update it or add children. Read its
      type and children first: a Task takes only Sub-tasks, a Sub-task none.
 
-Skip a topic only when the code or earlier answers settle it, and say so. Skip process topics (stakeholders, metrics,
+Skip a topic only when the code, the blueprint or earlier answers settle it, and say so. In a blueprint, what the
+entry and the blueprint settle (requirements covered, contracts to honour, dependencies, Jira key) is recorded as
+`found` and not asked again unless the user reopens it; the interview covers what the entry leaves open. A decision
+that would change a blueprint requirement, contract or feature boundary is recorded as a `Blueprint change` (see
+`brief.md`), never applied to the blueprint. Skip process topics (stakeholders, metrics,
 rollout, timelines).
 
 - One question at a time, broad to specific, as plain text (not `AskUserQuestion`), with your recommended option first.
@@ -96,7 +104,8 @@ Show the full numbered list and get confirmation.
 ### 4. Write the spec
 
 Don't overwrite an existing spec without asking. Delivery goes in `Base repositories`, even for one repository;
-`Requirements` hold behavior only.
+`Requirements` hold behavior only. Give it its id in the title and, when a blueprint lists it, the `Parents` line;
+an existing spec that lacks either gets it now.
 
 A spec with a `Parts` section was already split by `/scope`, and `/feature` builds from its part files. Before editing
 it, say so, name the parts affected, and ask whether to go on. Never edit part files or `Parts`; rerunning `/scope`
@@ -105,4 +114,5 @@ syncs them.
 ## Report
 
 Give the spec's path and the accepted risks by number, and tell the user to run `/scope <spec path>`; for an already
-split spec, say its parts are now out of date and that this updates them.
+split spec, say its parts are now out of date and that this updates them. With `Blueprint changes` recorded, list them
+and tell the user to run `/blueprint` to settle them.

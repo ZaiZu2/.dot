@@ -1,5 +1,15 @@
 # Directory Update Log
 
+## 2026-12-06
+
+- **Creation**: Created [Knowledge base rules](knowledge-base.md): personal, mounted and project bundles, a project's
+  `context/` directory (committed `concepts/`, ignored `blueprints/` and `features/`), and Jira as the lasting record at
+  work.
+- **Update**: [Dotfiles managed by the dot repo](dotfiles-managed-by-dot-repo.md): project bundles moved to
+  `context/concepts/`, and `dot claude context` takes a repository root.
+- **Creation**: Created [Feature development flow](feature-development-flow.md), a map of the blueprint, spec, scope,
+  feature and implement levels, how they connect, and how history and Jira are kept.
+
 ## 2026-10-30
 
 - **Update**: [Coding rules](coding-rules.md): dataclasses are always filled in kwarg notation, never positionally.
