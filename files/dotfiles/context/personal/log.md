@@ -2,6 +2,10 @@
 
 ## 2026-12-06
 
+- **Update**: Moved the whole knowledge base from `~/.claude/context/` to `~/context/` (the tracked personal bundle
+  now in `files/dotfiles/context/personal/`), so it serves any harness;
+  [Dotfiles managed by the dot repo](dotfiles-managed-by-dot-repo.md) and [Knowledge base rules](knowledge-base.md)
+  follow, and `dot claude context` is renamed `dot context`.
 - **Creation**: Created [Knowledge base rules](knowledge-base.md): personal, mounted and project bundles, a project's
   `context/` directory (committed `concepts/`, ignored `blueprints/` and `features/`), and Jira as the lasting record at
   work.

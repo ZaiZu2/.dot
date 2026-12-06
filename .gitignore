@@ -4,6 +4,6 @@ temp
 .patch
 patch.zip
 
-# Only the personal context bundle is tracked; other bundles are mounted with `dot claude context`
-files/dotfiles/.claude/context/*
-!files/dotfiles/.claude/context/personal/
+# Only the personal context bundle is tracked; other bundles are mounted with `dot context`
+files/dotfiles/context/*
+!files/dotfiles/context/personal/

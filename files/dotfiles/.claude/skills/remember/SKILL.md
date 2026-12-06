@@ -23,7 +23,7 @@ involved, plan one concept each.
 
 ### 1. Read the spec
 
-Read `~/.claude/context/personal/references/okf-spec-0-2.md`. It is the authority for format and rules, and outranks
+Read `~/context/personal/references/okf-spec-0-2.md`. It is the authority for format and rules, and outranks
 both the user and [Conventions](#conventions): when a request or a convention conflicts with the spec or departs from
 one of its conventions, quote the section, push back and wait for the user's decision.
 
@@ -31,15 +31,15 @@ one of its conventions, quote the section, push back and wait for the user's dec
 
 By what the concept is about:
 
-- **Personal** (`~/.claude/context/personal/`, tracked in the dot repo under
-  `~/.dot/files/dotfiles/.claude/context/personal/`): facts about the user and preferences that hold across projects.
-  Write into the dot repo directory, never through `~/.claude/context/personal/`.
+- **Personal** (`~/context/personal/`, tracked in the dot repo under
+  `~/.dot/files/dotfiles/context/personal/`): facts about the user and preferences that hold across projects.
+  Write into the dot repo directory, never through `~/context/personal/`.
 - **Project** (`<project root>/context/concepts/`, committed): facts about the current project. On first use create
   the bundle: an `index.md` starting with an `okf_version: "0.2"` frontmatter block, a `log.md`, and an
   `@context/concepts/index.md` import in the project's `AGENTS.md`. A project whose bundle is still in the legacy
   `.claude/context/` keeps it there until the user says otherwise: write there, and offer once to move it with
   `git mv .claude/context context/concepts` (and the import with it).
-- **Mounted** (`~/.claude/context/<prefix>/`, symlinked from another repo by `dot claude context`): knowledge shared
+- **Mounted** (`~/context/<prefix>/`, symlinked from another repo by `dot context`): knowledge shared
   across the projects of one scope, e.g. a work repo. Write there whatever belongs to that scope rather than to the
   user or a single project.
 
@@ -61,7 +61,7 @@ approval, and apply requested changes before writing.
 ### 6. Write
 
 Write the concept, `index.md` and `log.md` in one change. A new file in the personal bundle only shows up under
-`~/.claude/context/personal/` after `zsh ~/.dot/dot.sh link`: run it.
+`~/context/personal/` after `zsh ~/.dot/dot.sh link`: run it.
 
 ## Conventions
 

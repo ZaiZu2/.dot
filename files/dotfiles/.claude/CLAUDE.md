@@ -63,12 +63,12 @@ Knowledge I want you to keep is stored as bundles in Open Knowledge Format (OKF)
 context/knowledge file, call the Skill tool with `remember`. Files with a format fixed by Claude Code (`CLAUDE.md`,
 `AGENTS.md`, `SKILL.md`, agent definitions) are exempt.
 
-The index of every bundle under `~/.claude/context/` is imported below, through a file `dot` generates; links in an
+The index of every bundle under `~/context/` is imported below, through a file `dot` generates; links in an
 index are relative to the directory of that `index.md`. A project's `AGENTS.md` imports its own bundle. Read a concept
 when its line is relevant to the task. Mounted bundles are symlinks, so search them with `grep -R` / `find -L` (never
 `grep -r`) before concluding a fact is not recorded.
 
-@~/.claude/context/imports.md
+@~/context/imports.md
 
 ## MCPs
 

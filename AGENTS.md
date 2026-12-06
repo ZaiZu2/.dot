@@ -32,12 +32,12 @@ lists every subcommand; the ones with non-obvious behavior:
 - `dot claude skills <path> [-p <prefix>] [-f] [-c]` — symlink each skill directory of an external `.claude` dir (e.g. a
   work repo) as `~/.claude/skills/<prefix>-<name>`; `-c` removes them again (prefix required). One symlink per skill
   directory, unlike `dot link`, which links file by file.
-- `dot claude context <path> -p <prefix> [-f] [-c]` — mount the OKF context bundle of another repository (e.g. a work
-  repo) as the symlink `~/.claude/context/<prefix>`; `-c` removes it again. `<path>` is the repository root, and the
+- `dot context <path> -p <prefix> [-f] [-c]` — mount the OKF context bundle of another repository (e.g. a work
+  repo) as the symlink `~/context/<prefix>`; `-c` removes it again. `<path>` is the repository root, and the
   bundle is its `context/concepts/`, with a fallback to a legacy `.claude/context/`. The personal bundle is tracked in
-  `files/dotfiles/.claude/context/personal/` (prefix `personal` is reserved for it). Bundle indexes are loaded through
-  `@` imports, not a hook: `dot claude context` and `dot link` regenerate the untracked `~/.claude/context/imports.md`
-  (`write_claude_context_imports`), one import per `~/.claude/context/*/index.md`, and
+  `files/dotfiles/context/personal/` (prefix `personal` is reserved for it). Bundle indexes are loaded through
+  `@` imports, not a hook: `dot context` and `dot link` regenerate the untracked `~/context/imports.md`
+  (`write_context_imports`), one import per `~/context/*/index.md`, and
   `files/dotfiles/.claude/CLAUDE.md` imports that file. A project's `AGENTS.md` imports its own bundle. Rules for the
   knowledge base are in the personal concept `knowledge-base.md`, and for writing concepts in the `remember` skill
   (`files/dotfiles/.claude/skills/remember/SKILL.md`).

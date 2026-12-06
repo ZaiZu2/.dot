@@ -29,8 +29,8 @@ sources:
 
 | What               | Path                                                                            | Committed            |
 | ------------------ | ------------------------------------------------------------------------------- | -------------------- |
-| Personal knowledge | `~/.claude/context/personal/` (tracked in the dot repo)                         | yes, in the dot repo |
-| Mounted knowledge  | `~/.claude/context/<prefix>/`, a symlink to another repo's `context/concepts/` | in that repo         |
+| Personal knowledge | `~/context/personal/` (tracked in the dot repo)                         | yes, in the dot repo |
+| Mounted knowledge  | `~/context/<prefix>/`, a symlink to another repo's `context/concepts/` | in that repo         |
 | Project knowledge  | `<repo>/context/concepts/`                                                      | yes                  |
 | Blueprints         | `<main checkout>/context/blueprints/`                                           | no                   |
 | Features           | `<main checkout>/context/features/`, or nested in their blueprint               | no                   |
