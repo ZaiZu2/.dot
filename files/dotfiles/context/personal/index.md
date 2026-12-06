@@ -21,8 +21,5 @@ okf_version: '0.2'
 - [Feature development flow](feature-development-flow.md) - My flow for building software with agents: `/blueprint` for
   a functionality that grows over many features, `/spec`, `/scope` and `/feature` for each feature, and `/implement`
   building each brief on Sonnet, with the artifacts and ids each stage hands down.
-- [My tmux setup](tmux-setup.md) - High-level map of my tmux setup in the dot repo: the session and project window
-  model, the Claude Code integration through `claude agents --json` and per-session state files, and where to look for
-  the details.
 - [Open Knowledge Format (OKF) 0.2 specification](references/okf-spec-0-2.md) - Verbatim local copy of the OKF 0.2 spec,
   the authority for writing concepts, indexes and logs in my context bundles.

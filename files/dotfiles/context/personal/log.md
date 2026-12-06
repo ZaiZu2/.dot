@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- **Deletion**: Moved My tmux setup (`tmux-setup.md`) to the dot repo's project bundle
+  (`context/concepts/tmux-setup.md`); the older entries below link to its old location.
 - **Update**: Moved the whole knowledge base from `~/.claude/context/` to `~/context/` (the tracked personal bundle
   now in `files/dotfiles/context/personal/`), so it serves any harness;
   [Dotfiles managed by the dot repo](dotfiles-managed-by-dot-repo.md) and [Knowledge base rules](knowledge-base.md)

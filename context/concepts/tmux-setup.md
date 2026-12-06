@@ -26,7 +26,8 @@ An overview to orient by. Key bindings, options, plugins and the behavior of eac
 ## Where things are
 
 - `~/.dot/files/dotfiles/.config/tmux/`: `tmux.conf` plus the workspace scripts, which are plain shell scripts bound to
-  keys in `tmux.conf`, not tpm plugins[^tmux-dir]. See [the dot repo](/dotfiles-managed-by-dot-repo.md) for linking.
+  keys in `tmux.conf`, not tpm plugins[^tmux-dir]. See
+  [the dot repo](../../files/dotfiles/context/personal/dotfiles-managed-by-dot-repo.md) for linking.
 - `~/.dot/files/dotfiles/.claude/`: the Claude Code side of the integration (`hooks/`, `statusline.sh`,
   `settings.json`)[^claude-dir].
 

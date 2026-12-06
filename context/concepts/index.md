@@ -1,9 +1,9 @@
 ---
-okf_version: "0.2"
+okf_version: '0.2'
 ---
 
-# Project
+# Reference
 
-- [Claude pins across /clear](claude-pins-clear-rekey.md) - Open design item for the Claude pins: keeping a session pin
-  when `/clear` gives the pinned Claude a new session id, with a SessionEnd/SessionStart hook preferred over pid
-  matching.
+- [My tmux setup](tmux-setup.md) - High-level map of my tmux setup in the dot repo: the session and project window
+  model, the Claude Code integration through `claude agents --json` and per-session state files, and where to look for
+  the details.
