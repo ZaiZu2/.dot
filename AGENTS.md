@@ -9,7 +9,7 @@ curated tool set declaratively. macOS + Linux.
 
 ## Context
 
-@.claude/context/index.md
+@context/concepts/index.md
 
 ## Commit scopes
 
@@ -32,13 +32,14 @@ lists every subcommand; the ones with non-obvious behavior:
 - `dot claude skills <path> [-p <prefix>] [-f] [-c]` — symlink each skill directory of an external `.claude` dir (e.g. a
   work repo) as `~/.claude/skills/<prefix>-<name>`; `-c` removes them again (prefix required). One symlink per skill
   directory, unlike `dot link`, which links file by file.
-- `dot claude context <path> -p <prefix> [-f] [-c]` — mount the OKF context bundle of an external `.claude` dir (e.g. a
-  work repo) as the symlink `~/.claude/context/<prefix>`; `-c` removes it again. The personal bundle is tracked in
-  `files/dotfiles/.claude/context/personal/` (prefix `personal` is reserved for it), project bundles live in each
-  project's `.claude/context/`. Bundle indexes are loaded through `@` imports, not a hook: `dot claude context` and
-  `dot link` regenerate the untracked `~/.claude/context/imports.md` (`write_claude_context_imports`), one import per
-  `~/.claude/context/*/index.md`, and `files/dotfiles/.claude/CLAUDE.md` imports that file. A project's `AGENTS.md`
-  imports its own bundle. Rules for writing concepts are in the `remember` skill
+- `dot claude context <path> -p <prefix> [-f] [-c]` — mount the OKF context bundle of another repository (e.g. a work
+  repo) as the symlink `~/.claude/context/<prefix>`; `-c` removes it again. `<path>` is the repository root, and the
+  bundle is its `context/concepts/`, with a fallback to a legacy `.claude/context/`. The personal bundle is tracked in
+  `files/dotfiles/.claude/context/personal/` (prefix `personal` is reserved for it). Bundle indexes are loaded through
+  `@` imports, not a hook: `dot claude context` and `dot link` regenerate the untracked `~/.claude/context/imports.md`
+  (`write_claude_context_imports`), one import per `~/.claude/context/*/index.md`, and
+  `files/dotfiles/.claude/CLAUDE.md` imports that file. A project's `AGENTS.md` imports its own bundle. Rules for the
+  knowledge base are in the personal concept `knowledge-base.md`, and for writing concepts in the `remember` skill
   (`files/dotfiles/.claude/skills/remember/SKILL.md`).
 - `dot claude mcp [<path>]` — register the MCP servers declared in an `mcp.json` file in Claude Code's user scope
   (`~/.claude.json`, which holds Claude's own state and so is not tracked). Without `<path>` the tracked

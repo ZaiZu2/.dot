@@ -34,9 +34,11 @@ By what the concept is about:
 - **Personal** (`~/.claude/context/personal/`, tracked in the dot repo under
   `~/.dot/files/dotfiles/.claude/context/personal/`): facts about the user and preferences that hold across projects.
   Write into the dot repo directory, never through `~/.claude/context/personal/`.
-- **Project** (`<project root>/.claude/context/`): facts about the current project. On first use create the bundle: an
-  `index.md` starting with an `okf_version: "0.2"` frontmatter block, a `log.md`, and an `@.claude/context/index.md`
-  import in the project's `AGENTS.md`.
+- **Project** (`<project root>/context/concepts/`, committed): facts about the current project. On first use create
+  the bundle: an `index.md` starting with an `okf_version: "0.2"` frontmatter block, a `log.md`, and an
+  `@context/concepts/index.md` import in the project's `AGENTS.md`. A project whose bundle is still in the legacy
+  `.claude/context/` keeps it there until the user says otherwise: write there, and offer once to move it with
+  `git mv .claude/context context/concepts` (and the import with it).
 - **Mounted** (`~/.claude/context/<prefix>/`, symlinked from another repo by `dot claude context`): knowledge shared
   across the projects of one scope, e.g. a work repo. Write there whatever belongs to that scope rather than to the
   user or a single project.

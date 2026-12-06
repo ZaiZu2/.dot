@@ -1,0 +1,8 @@
+**/.claude/settings.local.json
+
+**/.claude/.cc-writes/
+
+# Agent planning artifacts (blueprints, features) are local working files; only context/concepts/ is committed.
+# A pattern with an inner slash is matched from each repository's root.
+context/blueprints/
+context/features/

@@ -240,7 +240,7 @@ entrypoint() {
 
       context)
         shift
-        local claude_dir=''
+        local repo_dir=''
         local prefix=''
         local force=false
         local clean=false
@@ -268,23 +268,23 @@ entrypoint() {
             exit 1
             ;;
           *)
-            claude_dir=$1
+            repo_dir=$1
             shift
             ;;
           esac
         done
 
-        if [ -z "$claude_dir" ]; then
-          red "Provide the path to a .claude directory"
+        if [ -z "$repo_dir" ]; then
+          red "Provide the path to a repository"
           exit 1
         fi
 
         if [ "$clean" = true ]; then
-          blue "Removing Claude context bundle linked from $claude_dir"
-          clean_claude_context "$claude_dir" "$prefix" || exit 1
+          blue "Removing Claude context bundle linked from $repo_dir"
+          clean_claude_context "$repo_dir" "$prefix" || exit 1
         else
-          blue "Symlinking Claude context bundle from $claude_dir"
-          link_claude_context "$claude_dir" "$prefix" "$force" || exit 1
+          blue "Symlinking Claude context bundle from $repo_dir"
+          link_claude_context "$repo_dir" "$prefix" "$force" || exit 1
         fi
         write_claude_context_imports
         ;;

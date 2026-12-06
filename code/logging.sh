@@ -62,7 +62,8 @@ print_help() {
 		                                 (prefix required).
 
 		  claude context <path> -p|--prefix <prefix> [-f|--force] [-c|--clean]
-		      Symlink the OKF context bundle of an external .claude directory as ~/.claude/context/<prefix>.
+		      Symlink the OKF context bundle of a repository (its context/concepts/, or a legacy
+		      .claude/context/) as ~/.claude/context/<prefix>.
 		      Options:
 		        -p, --prefix <prefix>    Name of the mounted bundle (required).
 		        -f, --force              Repoint an existing symlink; a real directory is never replaced.

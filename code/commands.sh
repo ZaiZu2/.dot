@@ -242,16 +242,34 @@ write_claude_context_imports() {
   multi "$GREEN" "Updated " "$BLUE" "$file"
 }
 
-# Mount the OKF context bundle of an external .claude directory (e.g. a work repo) as ~/.claude/context/<prefix>, one
-# symlink for the whole bundle, next to the personal bundle in ~/.claude/context/personal. Its index.md reaches the
-# session through ~/.claude/context/imports.md, which the caller rewrites.
+# Print the OKF context bundle of a repository: its committed context/concepts/. Falls back to the .claude/context/ of
+# repositories that have not moved their bundle yet, and to <path>/context when <path> is itself such a .claude
+# directory. Fails when none exists.
+claude_context_bundle() {
+  local repo_dir=${1%/}
+  local candidate
+  if [ "${repo_dir##*/}" = .claude ]; then
+    candidate="$repo_dir/context"
+  elif [ -d "$repo_dir/context/concepts" ]; then
+    candidate="$repo_dir/context/concepts"
+  else
+    candidate="$repo_dir/.claude/context"
+  fi
+  [ -d "$candidate" ] || return 1
+  realpath "$candidate"
+}
+
+# Mount the OKF context bundle of an external repository (e.g. a work repo) as ~/.claude/context/<prefix>, one symlink
+# for the whole bundle, next to the personal bundle in ~/.claude/context/personal. Its index.md reaches the session
+# through ~/.claude/context/imports.md, which the caller rewrites.
 link_claude_context() {
-  local claude_dir=$1
+  local repo_dir=$1
   local prefix=${2-}
   local force=${3-false}
 
-  if [ ! -d "$claude_dir/context" ]; then
-    multi "$RED" "No context directory found in " "$BLUE" "$claude_dir"
+  local src
+  if ! src=$(claude_context_bundle "$repo_dir"); then
+    multi "$RED" "No context/concepts (or legacy .claude/context) directory found in " "$BLUE" "$repo_dir"
     return 1
   fi
 
@@ -261,7 +279,6 @@ link_claude_context() {
   fi
   validate_claude_prefix "$prefix" || return 1
 
-  local src="$(realpath "$claude_dir")/context"
   local dest_root="$HOME/.claude/context"
   local target_path="$dest_root/$prefix"
   mkdir -p "$dest_root"
@@ -276,7 +293,7 @@ link_claude_context() {
   elif [[ -L "$target_path" && "$force" = false ]]; then
     multi "$YELLOW" "Skipping " "$BLUE" "$target_path" "$YELLOW" ", symlink already exists"
   elif [[ -e "$target_path" && ! -L "$target_path" ]]; then
-    # Never replaced, even when forced - it holds files which do not come from <claude_dir>
+    # Never replaced, even when forced - it holds files which do not come from <repo_dir>
     multi "$YELLOW" "Skipping " "$BLUE" "$target_path" "$YELLOW" ", it is not a symlink"
   else
     multi "$GREEN" "Created symlink " "$BLUE" "$target_path" "$GREEN" " -> " "$BLUE" "$src"
@@ -285,9 +302,10 @@ link_claude_context() {
   return 0
 }
 
-# Remove the ~/.claude/context/<prefix> symlink if it points at <claude_dir>/context
+# Remove the ~/.claude/context/<prefix> symlink if it points at a bundle of <repo_dir>: its context/concepts/ or its
+# legacy .claude/context/, so a mount made before the repository moved its bundle is still removed.
 clean_claude_context() {
-  local claude_dir=$1
+  local repo_dir=${1%/}
   local prefix=${2-}
 
   if [ -z "$prefix" ]; then
@@ -296,19 +314,21 @@ clean_claude_context() {
   fi
   validate_claude_prefix "$prefix" || return 1
 
-  if [ ! -d "$claude_dir" ]; then
-    multi "$RED" "Directory not found: " "$BLUE" "$claude_dir"
+  if [ ! -d "$repo_dir" ]; then
+    multi "$RED" "Directory not found: " "$BLUE" "$repo_dir"
     return 1
   fi
 
-  local src="$(realpath "$claude_dir")/context"
+  local root="$(realpath "$repo_dir")"
   local target_path="$HOME/.claude/context/$prefix"
+  local link=""
+  [ -L "$target_path" ] && link=$(readlink "$target_path")
 
-  if [[ -L "$target_path" && $(readlink "$target_path") = "$src" ]]; then
+  if [[ -n "$link" && ("$link" = "$root/context/concepts" || "$link" = "$root/.claude/context" || "$link" = "$root/context") ]]; then
     rm "$target_path"
     multi "$GREEN" "Removed symlink " "$BLUE" "$target_path"
   else
-    multi "$YELLOW" "No context bundle linked from " "$BLUE" "$claude_dir" "$YELLOW" " under " "$BLUE" "$prefix"
+    multi "$YELLOW" "No context bundle linked from " "$BLUE" "$repo_dir" "$YELLOW" " under " "$BLUE" "$prefix"
   fi
 }
 

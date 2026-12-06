@@ -6,7 +6,7 @@ description: >-
     mounting and loading of my personal, mounted and project OKF knowledge bundles.
 tags: [dotfiles, dot, configuration, claude-code, setup]
 status: stable
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-19T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T16:30:00Z }
 sources:
     - id: dot-agents-md
       resource: ~/.dot/AGENTS.md
@@ -47,7 +47,8 @@ Invoked as `dot <cmd>` (alias for `zsh $DOT/dot.sh`); `dot --help` lists all sub
 - `dot export` / `dot import` - move `origin/master..master` commits between machines as a patch bundle when there is no
   shared remote.
 - `dot claude skills <path> -p <prefix>` - symlink skills of another repo's `.claude` dir into `~/.claude/skills/`.
-- `dot claude context <path> -p <prefix>` - mount another repo's OKF context bundle as `~/.claude/context/<prefix>`.
+- `dot claude context <path> -p <prefix>` - mount another repo's OKF context bundle (`<path>/context/concepts/`, or a
+  legacy `.claude/context/`) as `~/.claude/context/<prefix>`.
 - `dot claude mcp [<path>]` - register MCP servers from an `mcp.json` into Claude Code's user scope.
 
 ## Multiple knowledge bases
@@ -56,10 +57,13 @@ My knowledge lives in several OKF bundles at once, all gathered under `~/.claude
 
 - **Personal** (`~/.claude/context/personal/`): tracked in this repo under `files/dotfiles/.claude/context/personal/`
   and linked file by file by `dot link`.
-- **Mounted** (`~/.claude/context/<prefix>/`): the `.claude/context/` bundle of another repo (e.g. a work repo), mounted
-  as one directory symlink by `dot claude context <path> -p <prefix>`. `-f` repoints an existing symlink, a real
+- **Mounted** (`~/.claude/context/<prefix>/`): the `context/concepts/` bundle of another repo (e.g. a work repo; a
+  legacy `.claude/context/` as fallback), mounted as one directory symlink by `dot claude context <path> -p <prefix>`. `-f` repoints an existing symlink, a real
   directory is never replaced, `-c` removes the mount again, and the prefix `personal` is reserved[^dot-code].
-- **Project** (`<project root>/.claude/context/`): lives in the project itself, not under `~/.claude/context/`.
+- **Project** (`<project root>/context/concepts/`): lives in the project itself, committed, not under
+  `~/.claude/context/`.
+
+Where knowledge and planning artifacts live is in [Knowledge base rules](knowledge-base.md).
 
 All of them reach the session through `@` imports in instruction files, not a hook, so no bundle needs to be listed by
 hand[^dot-code]:
@@ -70,7 +74,7 @@ hand[^dot-code]:
 2. The global `CLAUDE.md` imports that file with `@~/.claude/context/imports.md`. Claude Code expands imports
    recursively at session start, so the index of every personal and mounted bundle is loaded in full.
 3. Project bundles are not covered by `imports.md`; each project's `AGENTS.md` imports its own index with
-   `@.claude/context/index.md`[^global-claude-md].
+   `@context/concepts/index.md`[^global-claude-md].
 
 Each bundle keeps a single `index.md` at its root listing every concept, subdirectories included, so no concept hides
 behind a subdirectory summary[^remember-skill]. Mounted bundles are symlinks, so searching them needs `grep -R` /
