@@ -18,6 +18,7 @@ the conventions.
 | `/pr`         | Create or update the GitHub or Azure DevOps PR for the branch      | `[auto]` | model      | `gh`, `azure-devops`   |
 | `/review`     | Review a PR, commits or changes, with a markdown report            | `[auto]` | model      | `gh`                   |
 | `/copilot-review` | `/review` run by Copilot CLI on a non-Claude model, `/review` as fallback | `[auto]` | model | `copilot`, `gh` |
+| `/copilot-run` | A task or skill run by Copilot CLI read-only in the background, results through a file interface | `[auto]` | model | `copilot` |
 | `/test`       | Unit tests for files, code objects or changes                      | `[auto]` | model      | -                      |
 | `/implement`  | Implement a ticket, spec or described change                       | `[auto]` | model      | `atlassian` MCP server |
 | `/blueprint`  | Living plan of a functionality built as many features, rerunnable  | `[hitl]` | user       | `gh` (+ `atlassian`)   |
@@ -83,7 +84,7 @@ only the user decides it should run (`note`).
 ~/.claude/skills/
 ├── README.md
 ├── delegation.md   # how a skill without context: fork runs inline or delegates to a subagent
-└── blueprint/, commit/, confluence/, copilot-review/, doc/, feature/, implement/, mkdoc/, note/, pr/, remember/, review/, scope/, spec/, test/, ticket/   # one SKILL.md each
+└── blueprint/, commit/, confluence/, copilot-review/, copilot-run/, doc/, feature/, implement/, mkdoc/, note/, pr/, remember/, review/, scope/, spec/, test/, ticket/   # one SKILL.md each
 ```
 
 Skills are discovered exactly one level deep (`skills/<name>/SKILL.md`); grouping them in subfolders does not work.
