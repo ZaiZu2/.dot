@@ -3,7 +3,7 @@ name: scope
 description:
     '[hitl] Split a spec into self-contained part files (briefs), record them in the spec and create the worktree
     `/feature` runs in; on request, mirror them as Jira issues.'
-model: sonnet
+model: opus
 disable-model-invocation: true
 allowed-tools:
     - Bash(gh auth status*)
@@ -21,8 +21,8 @@ Turn a finished spec into parts, files that can each be implemented on their own
 `/feature`, and create the worktree its run starts in. A good result is a spec that lists its parts, a worktree ready
 for the run, and nothing left to fail in an unattended run that could be checked now, while the user is here.
 
-The part files carry all the context `/feature` and `implement` get; Jira is an optional copy for people. Never edit
-the spec's content beyond its `Parts` section, and never implement or commit.
+The part files carry all the context `/feature` and `implement` get; Jira is an optional copy for people. Never edit the
+spec's content beyond its `Parts` section, and never implement or commit.
 
 ## Target
 
@@ -36,10 +36,10 @@ The spec's `Base repositories` section lists each repository with its base branc
 section, the work is in the repository holding the spec.
 
 Every repository needs an explicit base branch: the one the request names, else the one in `Base repositories`. With
-neither, take the repository's default branch
-(`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`) only when it is the obvious base: the checkout is on
-it, and nothing in the spec or the request points to another branch. Otherwise ask with `AskUserQuestion`, the default
-branch first. Never take the base from the branch that happens to be checked out.
+neither, take the repository's default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`) only
+when it is the obvious base: the checkout is on it, and nothing in the spec or the request points to another branch.
+Otherwise ask with `AskUserQuestion`, the default branch first. Never take the base from the branch that happens to be
+checked out.
 
 Jira is used only when the request asks for Jira issues or names one, or `Base repositories` has a `Jira` line; see
 [Jira](#jira). Otherwise skip everything marked "with Jira", and don't ask about it.
@@ -51,26 +51,26 @@ that already has a `Parts` section, or part files beside it, is a [rerun](#rerun
 
 ### 1. Read
 
-Read the spec and the code it names, enough to size the work against real files and symbols. For a spec in a
-blueprint, also read its entry in `blueprint.md`, as background only.
+Read the spec and the code it names, enough to size the work against real files and symbols. For a spec in a blueprint,
+also read its entry in `blueprint.md`, as background only.
 
 If the spec leaves something open that an implementer would have to ask about, stop and list the gaps, and tell the user
 to update the spec with `/spec`. Don't fill them in here.
 
 ### 2. Plan
 
-Split the spec into parts, each with its outcome, the files it touches, the parts it comes after and how it is
-verified. A part never spans repositories: work in two repositories is at least two parts. Split one repository's
-work only along its natural seams (schema, API, CLI), never per step or per file; a single part is right for most
-features, even one that takes several commits.
+Split the spec into parts, each with its outcome, the files it touches, the parts it comes after and how it is verified.
+A part never spans repositories: work in two repositories is at least two parts. Split one repository's work only along
+its natural seams (schema, API, CLI), never per step or per file; a single part is right for most features, even one
+that takes several commits.
 
-Whether parts run at the same time is decided here: a part comes after another only when it needs that part's
-code to be written or tested, as the spec's `Parallel` and `Sequential` lines and the code say. `/feature` builds the
-rest at the same time, so two parts that can run together must not change the same file. Ask about a split only when
-the spec and the code don't settle it, using `AskUserQuestion` with your recommended option first.
+Whether parts run at the same time is decided here: a part comes after another only when it needs that part's code to be
+written or tested, as the spec's `Parallel` and `Sequential` lines and the code say. `/feature` builds the rest at the
+same time, so two parts that can run together must not change the same file. Ask about a split only when the spec and
+the code don't settle it, using `AskUserQuestion` with your recommended option first.
 
-Number the parts `01`, `02`, ... across the whole spec, in an order that respects their dependencies and the merge
-order of `Base repositories`.
+Number the parts `01`, `02`, ... across the whole spec, in an order that respects their dependencies and the merge order
+of `Base repositories`.
 
 Pick a short, kebab-case slug for the branch and worktree names: 2-3 words that let a human recognize the change at a
 glance (e.g. `cache-ttl-fix`), not the spec's file name, which can be longer and more descriptive. One slug per
@@ -111,15 +111,15 @@ doesn't print that path, the directory wasn't added: ask again):
 
 Write each part file as a draft to the scratchpad directory (a temporary directory if there is none), and show only a
 summary of each part: its id and draft path, one or two plain sentences on what it does (the change it makes and what
-that achieves), the files it touches and how it is verified. Never print the text
-of a part file or of the spec into the chat; the user reads the drafts if they want to. Show which parts run at the
-same time and which wait for another, the `Parts` section that will be added to the spec, each repository with its base
-(saying where it came from: the request, the spec, or the default branch), test suite command, and the branch and
-worktree that will be created, and any split or sizing choice that was close.
+that achieves), the files it touches and how it is verified. Never print the text of a part file or of the spec into the
+chat; the user reads the drafts if they want to. Show which parts run at the same time and which wait for another, the
+`Parts` section that will be added to the spec, each repository with its base (saying where it came from: the request,
+the spec, or the default branch), test suite command, and the branch and worktree that will be created, and any split or
+sizing choice that was close.
 
-With Jira, also show the issue tree with the parts each issue covers, for each new issue its summary and type
-(an issue that carries a part file's text is covered by the draft), the current and the new text of every field an
-update changes, and the parent issue the spec file will be attached to.
+With Jira, also show the issue tree with the parts each issue covers, for each new issue its summary and type (an issue
+that carries a part file's text is covered by the draft), the current and the new text of every field an update changes,
+and the parent issue the spec file will be attached to.
 
 Then continue to step 5 without waiting. Wait for approval only when the request asks to review the split, with Jira
 (for the issue writes), or on a rerun that changes or removes a part already built or removes a part file. Apply
@@ -127,10 +127,9 @@ requested changes to the drafts before continuing.
 
 ### 5. Write the parts
 
-Copy each draft to its final place beside the spec, under the name `${CLAUDE_SKILL_DIR}/../spec/brief.md` gives
-(the drafts already follow its layout, with each part's id in its title and its `Parents` line). Cut the text from the
-spec's sections instead of rewording them: a part carries all that someone with no other context needs to implement
-it.
+Copy each draft to its final place beside the spec, under the name `${CLAUDE_SKILL_DIR}/../spec/brief.md` gives (the
+drafts already follow its layout, with each part's id in its title and its `Parents` line). Cut the text from the spec's
+sections instead of rewording them: a part carries all that someone with no other context needs to implement it.
 
 ### 6. Write the issues
 
@@ -139,10 +138,10 @@ Keep the key of each. If a write fails part-way, stop and report what was writte
 
 ### 7. Update the spec
 
-Add the `Parts` section of `${CLAUDE_SKILL_DIR}/../spec/brief.md` to the spec, with one block per repository holding
-its checkout, base, branch, worktree, test suite and parts, each part with its id, its file, the parts it comes
-after, the files it changes and, with Jira, the key of the issue that covers it. Write every value out in full
-(absolute paths, the real key), so `/feature` reads it instead of working anything out.
+Add the `Parts` section of `${CLAUDE_SKILL_DIR}/../spec/brief.md` to the spec, with one block per repository holding its
+checkout, base, branch, worktree, test suite and parts, each part with its id, its file, the parts it comes after, the
+files it changes and, with Jira, the key of the issue that covers it. Write every value out in full (absolute paths, the
+real key), so `/feature` reads it instead of working anything out.
 
 ### 8. Attach the spec
 
@@ -163,13 +162,13 @@ git worktree add <worktree> -b <branch> <base>
 ```
 
 This is what the `gwa` alias does. If no worktree has `<base>` checked out, run `git fetch origin <base>:<base>` in
-place of the pull. If the pull fails, or the local `<base>` differs from `origin/<base>`, stop and report it; don't
-cut the branch from a stale or remote base instead. `cd` back to the spec's repository at the end.
+place of the pull. If the pull fails, or the local `<base>` differs from `origin/<base>`, stop and report it; don't cut
+the branch from a stale or remote base instead. `cd` back to the spec's repository at the end.
 
 ## Rules
 
-- The part files are the source `/feature` builds from; Jira is never read back. A later change to a brief goes into
-  its file.
+- The part files are the source `/feature` builds from; Jira is never read back. A later change to a brief goes into its
+  file.
 - Write to Jira only in steps 6 and 8, and only what was approved in step 4. Never change an existing issue's status,
   assignee or fields other than those its mode allows.
 
@@ -180,15 +179,15 @@ plan again from the current spec, and change only what the spec's change require
 
 - A part that stays keeps its number, file, branch, worktree and Jira key. A new part takes the next free number; a
   removed part's number is never reused.
-- In step 3, a block's own branch and worktree may exist; step 9 leaves such a worktree as it is, and creates only
-  those of new blocks. In each such checkout, read which parts are already built
+- In step 3, a block's own branch and worktree may exist; step 9 leaves such a worktree as it is, and creates only those
+  of new blocks. In each such checkout, read which parts are already built
   (`git log --format='%(trailers:key=Part,valueonly)' <base>..<branch>`).
 - In step 4, list the changed part files by id with a one-line description of each change (the draft holds the full
   text), the parts added and removed, and the changed lines of `Parts`. Name every changed or removed part that is
   already built: `/feature` won't build it again, so the user decides what to do with that work.
 - In steps 5 and 7, rewrite only what the plan changes. Remove the file of a removed part with the user's approval.
-- With Jira, propose the matching issue updates in step 4 and write them in step 6. Never close or delete an issue;
-  list the ones a removed part leaves without work.
+- With Jira, propose the matching issue updates in step 4 and write them in step 6. Never close or delete an issue; list
+  the ones a removed part leaves without work.
 
 If nothing differs, say so and stop.
 
@@ -198,27 +197,25 @@ Read `${CLAUDE_SKILL_DIR}/../ticket/SKILL.md`. Its rules, project tags, labels a
 description format doesn't.
 
 Propose the issues from the plan and from what the request says about them (the feature's issue, a project, a shape).
-Every part is covered by exactly one issue, and an issue may cover several parts. Pick the smallest shape that
-fits:
+Every part is covered by exactly one issue, and an issue may cover several parts. Pick the smallest shape that fits:
 
 - **Single Task**: the default, covering every part.
-- **Task with Sub-tasks**: only when the parts are worth tracking apart. One Sub-task per
-  part, or per group of parts.
+- **Task with Sub-tasks**: only when the parts are worth tracking apart. One Sub-task per part, or per group of parts.
 - **Story with Tasks**: only for a fully fledged new feature with a longer development pipeline. Check the project's
   issue types and hierarchy with the MCP server first; if a Task can't be the child of a Story, link them instead.
 
-An issue that covers one part takes that part file's text as its description. An issue that covers several, or a
-parent, holds only Summary, Scope, the spec's path and the list of its parts or children. The parent is the issue
-holding the context for the whole change: the Story, the parent Task, or the single Task.
+An issue that covers one part takes that part file's text as its description. An issue that covers several, or a parent,
+holds only Summary, Scope, the spec's path and the list of its parts or children. The parent is the issue holding the
+context for the whole change: the Story, the parent Task, or the single Task.
 
 An existing issue comes from the request, else from the spec's `Jira` line, with what to do with it; the request may
 also narrow it (e.g. "keep the description, only add sub-tasks"). If neither says what to do, ask with
 `AskUserQuestion`, recommending the mode that fits the issue's current type, description and children:
 
-- **Implement under it**: no field writes for it in step 6 (step 8 still attaches the spec to it). It is the parent,
-  and covers every part.
-- **Update it**: rewrite its description (and its summary, if the request says so) as above. It covers every part,
-  or is the parent when the plan gives it children, which are created under it.
+- **Implement under it**: no field writes for it in step 6 (step 8 still attaches the spec to it). It is the parent, and
+  covers every part.
+- **Update it**: rewrite its description (and its summary, if the request says so) as above. It covers every part, or is
+  the parent when the plan gives it children, which are created under it.
 - **Extend it**: keep it as the parent and create the planned children under it: Sub-tasks under a Task, Tasks under a
   Story. Don't change its own fields. A Sub-task can't have children: stop and say so.
 
@@ -231,9 +228,8 @@ Give the part files with their ids (on a rerun: which were changed, added, remov
 with Jira, the issues with their keys and URLs, marked created, updated or unchanged, and whether the spec attached to
 the parent, with the reason when it didn't.
 
-Then say how to start the run: open a Claude session in the first block's worktree (`cd <worktree>`, then `claude`,
-with one `--add-dir <worktree>` for each further block and one `--add-dir` for each block's feature directory, the
-directory outside the worktree where `/feature` reads the spec and parts and writes its review reports and decisions:
-for a spec in a blueprint, the blueprint directory instead, so the run can read `blueprint.md` too; never the whole
-checkout) and type `/feature <absolute spec path>` there. Starting it again the
-same way continues a run that stopped part-way.
+Then say how to start the run: open a Claude session in the first block's worktree (`cd <worktree>`, then `claude`, with
+one `--add-dir <worktree>` for each further block and one `--add-dir` for each block's feature directory, the directory
+outside the worktree where `/feature` reads the spec and parts and writes its review reports and decisions: for a spec
+in a blueprint, the blueprint directory instead, so the run can read `blueprint.md` too; never the whole checkout) and
+type `/feature <absolute spec path>` there. Starting it again the same way continues a run that stopped part-way.
