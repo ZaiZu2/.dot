@@ -31,55 +31,6 @@ vim.opt.formatoptions = 'cqn1jp' -- help 'format-comments'
 vim.opt.diffopt = { 'internal', 'filler', 'closeoff', 'indent-heuristic', 'linematch:60', 'algorithm:histogram' }
 -- vim.opt.winborder = 'rounded' -- Messes up `nvim-treesitter-context` and any window scrolls
 
-vim.keymap.set('n', '<leader>Q', ':bp | sp | bn | bd<CR>', { desc = '[Q]uit current buffer' })
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>') -- Deactive search highlights
-vim.keymap.set(
-    'n',
-    '[d',
-    function() vim.diagnostic.jump { count = -1 } end,
-    { desc = 'Go to previous [d]iagnostic message' }
-)
-vim.keymap.set(
-    'n',
-    ']d',
-    function() vim.diagnostic.jump { count = 1 } end,
-    { desc = 'Go to next [d]iagnostic message' }
-)
-vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [e]rror messages' })
-vim.keymap.set('n', '<leader>m', ':messages<CR>', { desc = 'Open [m]essages' })
-vim.keymap.set('n', '<leader>D', function()
-    vim.diagnostic.enable(not vim.diagnostic.is_enabled())
-    print('Diagnostics were ' .. (vim.diagnostic.is_enabled() and 'enabled' or 'disabled'))
-end, { desc = 'Toggle [D]iagnostics' })
-
-vim.keymap.set('v', '<leader>x', ':lua<CR>', { desc = 'E[x]ecute selected Lua code' })
-vim.keymap.set('n', '<leader>x', ':.lua<CR>', { desc = 'E[x]ecute Lua line' })
-vim.keymap.set('n', '<leader>X', '<cmd>source %<CR>', { desc = 'E[X]ecute current file' })
-vim.keymap.set('n', ',tn', function() require('mini.test').run() end, { desc = 'mini.[t]est current file' })
-
-local utils = require 'utils'
-vim.keymap.set({ 'n', 'v' }, '<leader>sr', utils.find_and_replace, { desc = '[s]earch and [r]eplace in file' })
-
-vim.keymap.set('n', '<leader>F', function()
-    local path = vim.fn.expand '%:p'
-    vim.fn.setreg('+', path)
-    print('Copied: ' .. path)
-end, { desc = 'Extract full file path' })
-
-vim.keymap.set('n', '<leader>l', function()
-    local path = vim.fn.expand '%' .. ':' .. vim.fn.line '.'
-    vim.fn.setreg('+', path)
-    print('Copied: ' .. path)
-end, { desc = 'Extract file:line' })
-vim.keymap.set('v', '<leader>l', function()
-    local first, last = vim.fn.line 'v', vim.fn.line '.'
-    if first > last then
-        first, last = last, first
-    end
-    local path = vim.fn.expand '%' .. ':' .. first .. '-' .. last
-    vim.fn.setreg('+', path)
-    print('Copied: ' .. path)
-end, { desc = 'Extract selected file:line-range' })
 
 vim.diagnostic.config {
     virtual_text = { prefix = '■ ' },
@@ -112,6 +63,7 @@ if not vim.uv.fs_stat(lazypath) then
 end ---@diagnostic disable-next-line: undefined-field
 vim.opt.rtp:prepend(lazypath)
 
+require 'keymaps'
 require('vim._core.ui2').enable {}
 require('lazy').setup('plugins', { change_detection = { notify = false } })
 require 'autocmd'
