@@ -8,9 +8,11 @@ local HOME = os.getenv 'HOME' or ''
 local DEV = HOME .. '/dev'
 local QA_DIR = HOME .. '/.local/share/claude-qa'
 local QA_COMMAND = { 'claude', '--model', 'sonnet', '--effort', 'medium' }
--- Programs that count as a shell prompt for cd all panes, and as an editor for navigation.
+-- Programs that count as a shell prompt for cd all panes, and programs that get the navigation keys themselves. A
+-- nested multiplexer is one of them, as it has its own navigation to nvim; the cost is that the keys cannot leave its
+-- block.
 local SHELLS = { zsh = true, bash = true, sh = true, fish = true }
-local EDITORS = { nvim = true, vim = true }
+local NAVIGATORS = { nvim = true, vim = true, ['tmux'] = true }
 -- Directory name of the setup sessions: session label and project path.
 local FIXED_SESSIONS = {
     { label = 'ps', dir = HOME .. '/dev/ps-reporting' },
@@ -340,7 +342,11 @@ function M.focus_block(block_id, client_id)
     if err ~= nil then
         return false, 'no Rex client to switch: ' .. tostring(err)
     end
-    rex.session.focus_block { session_id = handle.session_id, block_id = block_id }
+    -- A detached block has a session to switch to but cannot take focus.
+    local _, focus_err = rex.session.focus_block { session_id = handle.session_id, block_id = block_id }
+    if focus_err ~= nil then
+        return false, 'the block cannot be focused: ' .. tostring(focus_err)
+    end
     return true
 end
 
@@ -531,7 +537,21 @@ rex.action {
             end
         elseif #panes == 2 then
             -- The focused pane becomes the middle one: the missing side is the one it is not on.
-            add_pane(ctx, ctx.block_id, panes[1] == ctx.block_id and 'before' or 'after', cwd)
+            local is_first = panes[1] == ctx.block_id
+            if tree.dir == 'vertical' then
+                -- Stacked panes become neighbours first, the upper one on the left.
+                local _, err = rex.session.move_block {
+                    session_id = ctx.session_id,
+                    block_id = is_first and panes[2] or panes[1],
+                    anchor_block_id = ctx.block_id,
+                    direction = 'horizontal',
+                    side = is_first and 'after' or 'before',
+                }
+                if err ~= nil then
+                    fail('Could not rearrange the panes: ' .. tostring(err))
+                end
+            end
+            add_pane(ctx, ctx.block_id, is_first and 'before' or 'after', cwd)
         end
 
         window_id = window_of(ctx.session_id, ctx.block_id)
@@ -784,11 +804,11 @@ rex.action {
 
 -- Navigation --------------------------------------------------------------------------------------------------------
 
---- A key function for `ctrl+h/j/k/l`: a block running nvim or vim gets the key, any other block moves Rex focus that
---- way without wrapping. A foreground that cannot be read counts as "not an editor".
+--- A key function for `ctrl+h/j/k/l`: a block running one of NAVIGATORS gets the key, in any other one it moves Rex
+--- focus that way without wrapping. So it does when the foreground cannot be read.
 function M.navigate(direction)
     return function(ctx)
-        if EDITORS[M.foreground(ctx.block_id) or ''] then
+        if NAVIGATORS[M.foreground(ctx.block_id) or ''] then
             return false
         end
         rex.session.focus_direction { session_id = ctx.session_id, direction = direction, wrap = false }

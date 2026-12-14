@@ -100,12 +100,12 @@ if [ -n "$cache_exp" ]; then
       printf '%s\n' "$cache_exp" >"$state_dir/notified/$session_id"
       nohup "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/claude_cache_notify.sh" "$session_id" "$cache_exp" \
         </dev/null >/dev/null 2>&1 &
-      # The Rex notifier also. The Q&A Claude is told apart by its directory as well, since a Claude that Rex resumed
-      # after a server restart has lost DOT_CLAUDE_QA.
+      # The Rex notifier also, without the desktop notification, which the one above always sends. The Q&A Claude is told
+      # apart by its directory as well, since a Claude that Rex resumed after a server restart has lost DOT_CLAUDE_QA.
       case $dir in
       "$HOME/.local/share/claude-qa" | "$HOME/.local/share/claude-qa"/*) ;;
       *)
-        nohup "${XDG_CONFIG_HOME:-$HOME/.config}/rex/bin/cache_notify.sh" "$session_id" "$cache_exp" \
+        nohup "${XDG_CONFIG_HOME:-$HOME/.config}/rex/bin/cache_notify.sh" "$session_id" "$cache_exp" --no-desktop \
           </dev/null >/dev/null 2>&1 &
         ;;
       esac

@@ -5,7 +5,7 @@
 #
 # Started by ~/.claude/statusline.sh next to that script, once per expiry of a 1h cache.
 #
-# Usage: cache_notify.sh <session_id> <expires_at>
+# Usage: cache_notify.sh <session_id> <expires_at> [--no-desktop]
 #        cache_notify.sh --popup <answer_file> <rows>
 #
 # It exits at once when `rex` is missing or no Mac app client is connected (a client of kind `app` that is not `lost`;
@@ -13,6 +13,9 @@
 # per session, and whichever invocation holds the lock directory queue.lock/ presents them all together in one pane; the
 # others only add to the directory. A reminder is dropped when its cache was renewed (the expiry file differs) or has
 # expired. The Q&A Claude gets none, whether or not it still has DOT_CLAUDE_QA.
+#
+# --no-desktop leaves out the macOS notification. statusline.sh passes it because claude_cache_notify.sh, started along
+# with this script, always sends one, whether or not its own setup has a client.
 #
 # The second form is the body of the pane, opened by the dot_claude_remind action. It writes to <answer_file>: `shown`
 # when it starts (and its pid to <answer_file>.pid), then `reopen`, `jump <block>` or `dismiss`. Up/Down or k/j select,
@@ -198,6 +201,7 @@ fi
 
 session=${1:?session id}
 expires=${2:?expiry in epoch seconds}
+desktop=${3:-}
 
 command -v rex >/dev/null 2>&1 || exit 0
 [ -n "$(active_client)" ] || exit 0
@@ -215,7 +219,7 @@ left=$((expires - $(date +%s)))
 [ "$left" -gt 0 ] || left=0
 msg="Claude cache expires in $(((left + 59) / 60))m: $where"
 
-if command -v osascript >/dev/null 2>&1; then
+if [ "$desktop" != --no-desktop ] && command -v osascript >/dev/null 2>&1; then
   osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Claude" sound name "Ping"' \
     -e 'end run' "$msg" >/dev/null 2>&1 || true
 fi
@@ -260,25 +264,44 @@ present() {
   fi
 }
 
+lock_holder() { cat "$LOCK/pid" 2>/dev/null || true; }
+
+# Only ever removes a lock of this process.
+unlock() {
+  if [ "$(lock_holder)" = $$ ]; then rm -rf "$LOCK"; fi
+}
+
 # A reminder added just as the presenter was leaving would be stranded, hence the look at the directory again after
 # the lock is released.
 while [ -n "$(pending)" ]; do
   if ! mkdir "$LOCK" 2>/dev/null; then
-    holder=$(cat "$LOCK/pid" 2>/dev/null || true)
+    holder=$(lock_holder)
+    if [ -z "$holder" ]; then
+      # A lock without a pid is most likely one being taken right now: its owner gets a second to write it.
+      sleep 1
+      holder=$(lock_holder)
+    fi
     if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
       exit 0
     fi
-    # Left behind by a presenter that was killed.
-    rm -rf "$LOCK"
+    # Left behind by a presenter that was killed. Renamed instead of removed, so only one of several notifiers that find
+    # it takes it away, and none of them removes the lock the winner then creates.
+    stale="$LOCK.stale.$$"
+    mv "$LOCK" "$stale" 2>/dev/null || continue
+    if [ "$(cat "$stale/pid" 2>/dev/null || true)" != "$holder" ]; then
+      # Another notifier took the stale lock first and this is its new one: given back.
+      mv "$stale" "$LOCK" 2>/dev/null || true
+    fi
+    rm -rf "$stale"
     continue
   fi
   echo $$ >"$LOCK/pid"
-  trap 'rm -rf "$tmp" "$LOCK"' EXIT
+  trap 'unlock; rm -rf "$tmp"' EXIT
 
   while [ -n "$(pending)" ]; do
     present || sleep "$RETRY"
   done
 
-  rm -rf "$LOCK"
+  unlock
   trap 'rm -rf "$tmp"' EXIT
 done
