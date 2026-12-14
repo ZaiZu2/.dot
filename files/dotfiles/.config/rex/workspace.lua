@@ -233,6 +233,15 @@ local function list_sessions()
     return result.sessions or result
 end
 
+-- The helpers claude.lua builds on.
+M.terminal_call = terminal_call
+M.block_cwd = block_cwd
+M.window_of = window_of
+M.tiled_windows = tiled_windows
+M.leaves = leaves
+M.list_sessions = list_sessions
+M.config_dir = config_dir
+
 local function find_session(label)
     for _, session in ipairs(list_sessions()) do
         if session.label and session.label:lower() == label:lower() then
@@ -306,21 +315,31 @@ local function open_project_window(session_id, dir, label, right_input)
     return window.window_id
 end
 
-local function select_session(session_id, window_id)
-    rex.client.perform { action = 'session.select', args = { session_id = session_id, window_id = window_id } }
+-- `client_id` is for an action run from the CLI, which has no client of its own; without it the call goes to the
+-- client of the action's context.
+local function select_session(session_id, window_id, client_id)
+    return rex.client.perform {
+        client_id = client_id,
+        action = 'session.select',
+        args = { session_id = session_id, window_id = window_id },
+    }
 end
 
 --- Opens a one-row list showing `text`. Only works from an action's own `run`, like every prompt.
 function M.message(text) rex.ui.pick { title = 'Rex setup', items = { { id = 'message', title = text } } } end
 
---- Switches the client to the block's session and tab and focuses the block.
-function M.focus_block(block_id)
+--- Switches the client to the block's session and tab and focuses the block. `client_id` names the client to switch when
+--- the call has none of its own (an action run by `rex do`). Returns true, or false and the reason.
+function M.focus_block(block_id, client_id)
     local ok, handle = pcall(rex.block, block_id)
     if not ok or handle == nil then
-        return false
+        return false, 'the block is gone'
     end
     local window_id = window_of(handle.session_id, block_id)
-    select_session(handle.session_id, window_id)
+    local _, err = select_session(handle.session_id, window_id, client_id)
+    if err ~= nil then
+        return false, 'no Rex client to switch: ' .. tostring(err)
+    end
     rex.session.focus_block { session_id = handle.session_id, block_id = block_id }
     return true
 end

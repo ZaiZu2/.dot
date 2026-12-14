@@ -6,7 +6,11 @@ return {
             -- Pass the websocket port, so the script can pick the claude connected to this nvim
             local function focus_cmd()
                 local port = require('claudecode').state.port
-                return { 'sh', vim.env.XDG_CONFIG_HOME .. '/tmux/focus_claude_pane.sh', port and tostring(port) or '' }
+                -- Inside Rex the Rex script, which knows the Rex blocks; tmux's script otherwise, also in a tmux
+                -- started from a Rex block
+                local script = require('rex_navigator').active() and '/rex/bin/focus_claude.sh'
+                    or '/tmux/focus_claude_pane.sh'
+                return { 'sh', vim.env.XDG_CONFIG_HOME .. script, port and tostring(port) or '' }
             end
 
             require('claudecode').setup {

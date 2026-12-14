@@ -22,6 +22,14 @@ rex.bind('ctrl+b>=', 'pane.balance')
 rex.bind('ctrl+b>shift+=', 'dot_three_panes')
 rex.bind('ctrl+b>shift+r', 'dot_reload_settings')
 
+-- The Claude picker, and pins that jump to a Claude from any session. A key bound to an action name (not to a function)
+-- is what lets the action ask with rex.ui.pick.
+rex.bind('ctrl+b>ctrl+c', 'dot_claude_picker')
+for slot = 1, 4 do
+    rex.bind('ctrl+b>f' .. slot, 'dot_claude_pin', { slot = slot })
+    rex.bind('f' .. slot, 'dot_claude_jump', { slot = slot })
+end
+
 rex.bind('ctrl+left', 'client.tab.previous')
 rex.bind('ctrl+right', 'client.tab.next')
 
