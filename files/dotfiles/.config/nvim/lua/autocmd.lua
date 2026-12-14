@@ -2,7 +2,7 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'TextChangedT', 'Te
     desc = 'Autosave files on any changes',
     group = vim.api.nvim_create_augroup('auto-save', { clear = true }),
     callback = function(ctx)
-        if not vim.bo.buftype == '' or not vim.bo.modified or vim.fn.findfile(ctx.file, '.') == '' then
+        if vim.bo.buftype ~= '' or not vim.bo.modified or vim.fn.findfile(ctx.file, '.') == '' then
             return
         end
 
@@ -10,13 +10,11 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'TextChangedT', 'Te
     end,
 })
 
--- Highlight when yanking (copying) text
--- :help lua-guide-autocommands
--- :help vim.highlight.on_yank()
-vim.api.nvim_create_autocmd('TextYankPost', {
-    desc = 'Highlight when yanking (copying) text',
+-- :help vim.hl.hl_op()
+vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+    desc = 'Highlight yanked and put text',
     group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
-    callback = function() vim.highlight.on_yank() end,
+    callback = function() vim.hl.hl_op() end,
 })
 
 -- Trigger linting on these events
@@ -84,6 +82,6 @@ vim.api.nvim_create_autocmd('FileType', {
             if ok and vim.tbl_contains(ts.get_available(), lang) then ts.install { lang } end
         end
         pcall(vim.treesitter.start)
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        vim.bo.indentexpr = function() return require('nvim-treesitter').indentexpr() end
     end,
 })

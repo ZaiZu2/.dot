@@ -23,7 +23,7 @@ return {
             default = {
                 dir_path = function()
                     local img_dir = vim.fn.expand("%:p:h") .. "/images"
-                    if vim.fn.isdirectory(img_dir) then -- Save in relative ./images
+                    if vim.fn.isdirectory(img_dir) == 1 then -- Save in relative ./images
                         return img_dir
                     else
                         return vim.fn.getenv('ZK_NOTEBOOK_DIR') .. "/images"
