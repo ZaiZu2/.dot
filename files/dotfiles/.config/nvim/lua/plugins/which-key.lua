@@ -17,6 +17,8 @@ return {
         { '<leader>c_', hidden = true },
         { '<leader>g', group = '[g]it' },
         { '<leader>g_', hidden = true },
+        { '<leader>G', group = '[G]it codediff' },
+        { '<leader>G_', hidden = true },
         { '<leader>s', group = '[s]earch' },
         { '<leader>s_', hidden = true },
         { '<leader>t', group = '[t]oggle' },
