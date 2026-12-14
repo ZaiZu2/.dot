@@ -3,8 +3,9 @@
 #
 # It also keeps the cache expiry of its session in $DOT_STATE_DIR/claude/expiry/<session_id>, for the Claude picker
 # (~/.config/tmux/find_claude.sh), and starts ~/.config/tmux/claude_cache_notify.sh once when a 1h cache is about to
-# expire. Keyed by session, not by tmux pane: a session moved to the background runs in a daemon worker without
-# $TMUX_PANE. settings.json sets statusLine.refreshInterval, so both keep moving while the session is idle.
+# expire. The Rex setup gets the same in $DOT_STATE_DIR/rex/ (its picker, and ~/.config/rex/bin/cache_notify.sh). Keyed
+# by session, not by tmux pane: a session moved to the background runs in a daemon worker without $TMUX_PANE.
+# settings.json sets statusLine.refreshInterval, so both keep moving while the session is idle.
 input=$(cat)
 session_id=$(jq -r '.session_id // empty' <<<"$input")
 dir=$(jq -r '.workspace.current_dir // .cwd' <<<"$input")
@@ -84,6 +85,12 @@ if [ -n "$cache_exp" ]; then
   if [ -n "$session_id" ]; then
     mkdir -p "$state_dir/expiry" "$state_dir/notified"
     printf '%s %s\n' "$cache_exp" "$cache_ttl" >"$state_dir/expiry/$session_id"
+    # The Rex setup keeps its own copy (see ~/.config/rex/bin/cache_notify.sh); a failure here never reaches the output.
+    rex_dir="${state_dir%/claude}/rex"
+    {
+      [ -d "$rex_dir/expiry" ] || mkdir -p "$rex_dir/expiry"
+      printf '%s %s\n' "$cache_exp" "$cache_ttl" >"$rex_dir/expiry/$session_id"
+    } 2>/dev/null
     # Remind once per expiry, and only for the 1h cache: a 5m one runs out during every short break. Detached, since
     # Claude Code cancels a status line run that is still in flight at the next update. The Q&A popup's Claude
     # (~/.config/tmux/claude_qa.sh, which sets DOT_CLAUDE_QA) gets no reminders.
@@ -93,6 +100,15 @@ if [ -n "$cache_exp" ]; then
       printf '%s\n' "$cache_exp" >"$state_dir/notified/$session_id"
       nohup "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/claude_cache_notify.sh" "$session_id" "$cache_exp" \
         </dev/null >/dev/null 2>&1 &
+      # The Rex notifier also. The Q&A Claude is told apart by its directory as well, since a Claude that Rex resumed
+      # after a server restart has lost DOT_CLAUDE_QA.
+      case $dir in
+      "$HOME/.local/share/claude-qa" | "$HOME/.local/share/claude-qa"/*) ;;
+      *)
+        nohup "${XDG_CONFIG_HOME:-$HOME/.config}/rex/bin/cache_notify.sh" "$session_id" "$cache_exp" \
+          </dev/null >/dev/null 2>&1 &
+        ;;
+      esac
     fi
   fi
 fi
